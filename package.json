@@ -1,0 +1,76 @@
+{
+  "name": "algopath",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "postinstall": "prisma generate",
+    "build": "prisma generate && next build --webpack",
+    "start": "next start --hostname 127.0.0.1",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:dev": "node scripts/setup-local.mjs start",
+    "db:studio": "prisma studio",
+    "setup:local": "node scripts/setup-local.mjs",
+    "test:e2e": "playwright test",
+    "test:integration": "DATABASE_INTEGRATION_TESTS=1 ALGOPATH_HTTP_TESTS=1 vitest run",
+    "db:stop": "node scripts/setup-local.mjs stop",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "judge:setup": "python3 scripts/local_judge/manage.py setup",
+    "judge:start": "python3 scripts/local_judge/manage.py start",
+    "judge:stop": "python3 scripts/local_judge/manage.py stop"
+  },
+  "dependencies": {
+    "@codemirror/lang-javascript": "^6.2.0",
+    "@codemirror/lang-python": "^6.1.0",
+    "@codemirror/theme-one-dark": "^6.1.0",
+    "@codemirror/view": "^6.43.15",
+    "@prisma/client": "^6.19.0",
+    "@radix-ui/react-slot": "^1.1.0",
+    "@uiw/react-codemirror": "^4.23.0",
+    "bcryptjs": "^3.0.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.468.0",
+    "next": "^16.0.0",
+    "next-auth": "5.0.0-beta.32",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwind-merge": "^3.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0",
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.0.0",
+    "prettier": "^3.10.1",
+    "prisma": "^6.19.0",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.1"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.2": true
+  },
+  "overrides": {
+    "deepmerge-ts": "^8.0.2",
+    "effect": "^3.22.5"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

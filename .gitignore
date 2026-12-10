@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+.prisma/
+.data/
+.DS_Store
+.env.algopath-tmp
+__pycache__/
+*.pyc

@@ -1,0 +1,335 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum ContentState {
+  DRAFT
+  REVIEW
+  PUBLISHED
+}
+model User {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  passwordHash String
+  role String @default("STUDENT")
+  sessionVersion Int @default(0)
+  learnerRevision Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  preferences LearningPreferences?
+  lessons LessonProgress[]
+  drafts CodeDraft[]
+  submissions Submission[]
+  skills SkillProgress[]
+  reviews ReviewItem[]
+  notes Note[]
+  hints HintEvent[]
+  projects MiniProjectProgress[]
+  events UserLearningEvent[]
+  resets PasswordReset[]
+  assessments Assessment[]
+}
+model PasswordReset {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId, expiresAt])
+}
+model LearningPreferences {
+  userId String @id
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  experience String @default("new")
+  language String @default("python")
+  goal String @default("Learn the fundamentals")
+  dailyMinutes Int @default(20)
+  track String @default("beginner")
+  onboardingComplete Boolean @default(false)
+  lastLessonId String?
+  practiceData Json @default("{}")
+  updatedAt DateTime @updatedAt
+}
+model Module {
+  id String @id
+  title String
+  description String
+  track String
+  position Int
+  status ContentState @default(PUBLISHED)
+  topics Topic[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Topic {
+  id String @id
+  moduleId String
+  module Module @relation(fields:[moduleId],references:[id],onDelete:Restrict)
+  title String
+  description String
+  content Json
+  position Int
+  status ContentState @default(PUBLISHED)
+  lessons Lesson[]
+  problems Problem[]
+  prerequisites TopicPrerequisite[] @relation("topic")
+  requiredBy TopicPrerequisite[] @relation("prerequisite")
+  skills SkillProgress[]
+  reviews ReviewItem[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([moduleId, position])
+}
+model TopicPrerequisite {
+  topicId String
+  prerequisiteId String
+  topic Topic @relation("topic",fields:[topicId],references:[id],onDelete:Cascade)
+  prerequisite Topic @relation("prerequisite",fields:[prerequisiteId],references:[id],onDelete:Cascade)
+  @@id([topicId,prerequisiteId])
+}
+model Lesson {
+  id String @id
+  topicId String
+  topic Topic @relation(fields:[topicId],references:[id],onDelete:Restrict)
+  title String
+  position Int
+  minutes Int
+  content Json
+  status ContentState @default(PUBLISHED)
+  activities LessonActivity[]
+  progress LessonProgress[]
+  reviews ReviewItem[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([topicId,position])
+}
+model LessonActivity {
+  id String @id @default(cuid())
+  lessonId String
+  lesson Lesson @relation(fields:[lessonId],references:[id],onDelete:Cascade)
+  kind String
+  position Int
+  content Json
+  grading Json?
+  @@unique([lessonId,position])
+}
+model Problem {
+  id String @id
+  topicId String
+  topic Topic @relation(fields:[topicId],references:[id],onDelete:Restrict)
+  title String
+  difficulty String
+  content Json
+  status ContentState @default(PUBLISHED)
+  languages ProblemLanguage[]
+  testCases TestCase[]
+  drafts CodeDraft[]
+  submissions Submission[]
+  applications ProblemApplication[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([topicId,difficulty,status])
+}
+model ProblemLanguage {
+  problemId String
+  language String
+  starter String
+  problem Problem @relation(fields:[problemId],references:[id],onDelete:Cascade)
+  @@id([problemId,language])
+}
+model TestCase {
+  id String @id @default(cuid())
+  problemId String
+  problem Problem @relation(fields:[problemId],references:[id],onDelete:Cascade)
+  input String
+  expected String
+  hidden Boolean @default(true)
+  position Int
+  results SubmissionResult[]
+  @@unique([problemId,position])
+}
+model CodeDraft {
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  problemId String
+  problem Problem @relation(fields:[problemId],references:[id],onDelete:Cascade)
+  language String
+  source String
+  updatedAt DateTime @updatedAt
+  @@id([userId,problemId,language])
+}
+model Submission {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  problemId String
+  problem Problem @relation(fields:[problemId],references:[id],onDelete:Restrict)
+  language String
+  source String
+  mode String
+  status String @default("queued")
+  verdict String?
+  passed Int @default(0)
+  total Int
+  createdAt DateTime @default(now())
+  completedAt DateTime?
+  results SubmissionResult[]
+  independent Boolean @default(false)
+  assessmentId String?
+  assessment Assessment? @relation(fields:[assessmentId],references:[id],onDelete:SetNull)
+  @@index([assessmentId])
+  @@index([userId,createdAt])
+  @@index([status])
+}
+model SubmissionResult {
+  id String @id @default(cuid())
+  submissionId String
+  submission Submission @relation(fields:[submissionId],references:[id],onDelete:Cascade)
+  testCaseId String?
+  testCase TestCase? @relation(fields:[testCaseId],references:[id],onDelete:SetNull)
+  judgeToken String?
+  status String @default("queued")
+  actual String?
+  error String?
+  runtime Float?
+  memory Int?
+  hidden Boolean @default(true)
+  customInput String?
+  expected String?
+  position Int
+  @@unique([submissionId,position])
+}
+model SkillProgress {
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  topicId String
+  topic Topic @relation(fields:[topicId],references:[id],onDelete:Cascade)
+  status String @default("learning")
+  evidence Json
+  updatedAt DateTime @updatedAt
+  @@id([userId,topicId])
+}
+model LessonProgress {
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  lessonId String
+  lesson Lesson @relation(fields:[lessonId],references:[id],onDelete:Cascade)
+  position Int @default(0)
+  completed Boolean @default(false)
+  correct Boolean @default(false)
+  updatedAt DateTime @updatedAt
+  @@id([userId,lessonId])
+}
+model ReviewItem {
+  id String @id
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  topicId String
+  topic Topic @relation(fields:[topicId],references:[id],onDelete:Cascade)
+  lessonId String
+  lesson Lesson @relation(fields:[lessonId],references:[id],onDelete:Cascade)
+  dueAt DateTime
+  interval Int @default(0)
+  attempts Int @default(0)
+  lastCorrect Boolean?
+  updatedAt DateTime @updatedAt
+  @@index([userId,dueAt])
+}
+model Note {
+  id String @id
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  contextId String
+  text String
+  updatedAt DateTime @updatedAt
+  @@index([userId,contextId])
+}
+model HintEvent {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  contextId String
+  level Int
+  source String
+  createdAt DateTime @default(now())
+  @@index([userId,contextId])
+}
+model RealWorldApplication {
+  id String @id
+  title String
+  domain String
+  content Json
+  status ContentState @default(PUBLISHED)
+  problems ProblemApplication[]
+  projects MiniProject[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model ProblemApplication {
+  problemId String
+  applicationId String
+  problem Problem @relation(fields:[problemId],references:[id],onDelete:Cascade)
+  application RealWorldApplication @relation(fields:[applicationId],references:[id],onDelete:Cascade)
+  @@id([problemId,applicationId])
+}
+model MiniProject {
+  id String @id
+  applicationId String
+  application RealWorldApplication @relation(fields:[applicationId],references:[id],onDelete:Cascade)
+  title String
+  content Json
+  status ContentState @default(PUBLISHED)
+  progress MiniProjectProgress[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model MiniProjectProgress {
+  userId String
+  projectId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  project MiniProject @relation(fields:[projectId],references:[id],onDelete:Cascade)
+  completed Boolean @default(false)
+  source String @default("")
+  steps Json @default("[]")
+  updatedAt DateTime @updatedAt
+  @@id([userId,projectId])
+}
+model GlossaryTerm {
+  id String @id
+  term String @unique
+  definition String
+  status ContentState @default(PUBLISHED)
+}
+model UserLearningEvent {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  kind String
+  contextId String
+  data Json
+  createdAt DateTime @default(now())
+  @@index([userId,createdAt])
+}
+
+model Assessment {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  questionIds String[]
+  startedAt DateTime @default(now())
+  endsAt DateTime
+  finishedAt DateTime?
+  current Int @default(0)
+  enteredAt DateTime @default(now())
+  seconds Json @default("{}")
+  drafts Json @default("{}")
+  revision Int @default(0)
+  submissions Submission[]
+  @@index([userId,startedAt])
+}

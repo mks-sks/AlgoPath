@@ -1,0 +1,15 @@
+node_modules
+.next
+package-lock.json
+.env
+.env.*
+!.env.example
+coverage
+playwright-report
+test-results
+*.tsbuildinfo
+prisma/migrations
+AGENTS.md
+
+next-env.d.ts
+.data
