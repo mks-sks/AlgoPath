@@ -20,6 +20,8 @@ RUN mkdir -p /app/.data/wasm \
   && chmod -R a+rX /app
 
 USER judge
+# Keep a single compute lane and release transient compiler allocations on small hosts.
+ENV JUDGE_WORKERS=1 RAYON_NUM_THREADS=1 MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=65536
 # Exercise the compiler and runtime as the unprivileged service user at build time.
 RUN /app/.data/wasm/venv/bin/python -EsB /app/scripts/local_judge/smoke.py
 ENV JUDGE_HOST=0.0.0.0

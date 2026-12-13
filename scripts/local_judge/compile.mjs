@@ -2,6 +2,7 @@
 // contains the packaged sysroot, the compatibility header and one source file.
 import { runClang } from '@yowasp/clang';
 import { readFileSync } from 'node:fs';
+import { setImmediate } from 'node:timers/promises';
 
 const files = {
   'solution.cpp': readFileSync(0, 'utf8'),
@@ -33,6 +34,9 @@ try {
   // Fetch the bundled resources before invoking the driver so progress text
   // cannot be interleaved with the binary on stdout.
   await runClang(null, {}, { fetchProgress() {} });
+  // Drop the temporary LLVM download buffers before loading the C++ headers.
+  await setImmediate();
+  globalThis.gc?.();
   const output = await runClang(options, files, {
     stderr: diagnostic,
     stdout: diagnostic,

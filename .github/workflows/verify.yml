@@ -49,7 +49,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Test production server and judge
         run: |
-          docker run -d --name judge -p 127.0.0.1:55440:55440 -e JUDGE_API_KEY="$JUDGE0_API_KEY" algopath-judge
+          docker run -d --name judge --memory=1g --memory-swap=1g -p 127.0.0.1:55440:55440 -e JUDGE_API_KEY="$JUDGE0_API_KEY" algopath-judge
           npm start &
           # Docker can reset connections while the judge is still initializing.
           wait_for_service() {

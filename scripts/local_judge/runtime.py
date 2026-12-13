@@ -61,8 +61,10 @@ class Runtime:
         # submission or grant the compiler guest a host directory or credentials.
         try:
             proc = subprocess.run(
-                [self.node, "--max-old-space-size=192", "--wasm-max-mem-pages=8192", str(COMPILER)],
-                input=source.encode("utf-8"), capture_output=True, env={}, timeout=25,
+                [self.node, "--max-old-space-size=128", "--wasm-max-mem-pages=4096",
+                 "--wasm-num-compilation-tasks=1", "--no-wasm-tier-up", "--expose-gc", str(COMPILER)],
+                input=source.encode("utf-8"), capture_output=True,
+                env={"MALLOC_ARENA_MAX": "2", "MALLOC_TRIM_THRESHOLD_": "65536"}, timeout=25,
             )
         except subprocess.TimeoutExpired:
             return None, b"Compilation timed out."

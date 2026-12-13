@@ -1,5 +1,7 @@
 """Offline build gate for the packaged execution runtimes."""
 import base64
+import resource
+import sys
 
 from runtime import Runtime
 
@@ -15,3 +17,7 @@ for language, source in programs.items():
         if result["status"]["id"] != 3 or base64.b64decode(result["stdout"]).strip() != str(value+1).encode():
             raise SystemExit(f"Runtime smoke test failed for language {language}")
 print("C++17, JavaScript and Python passed the WASI smoke test.")
+if sys.platform == "linux":
+    print("Peak RSS in MiB (judge, compiler):",
+          resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024,
+          resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024)
