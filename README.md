@@ -69,7 +69,11 @@ npm run db:stop
 
 ---
 
-## Deploying to Production (Vercel + Neon/Supabase + Judge Container)
+## Deploying to production
+
+The [Railway configuration](.railway/railway.ts) defines the web app, PostgreSQL and a private judge in one project. Follow the [Railway release steps](docs/DEPLOYMENT.md#railway-release) to deploy a verified commit. The steps below cover hosting the components separately.
+
+### Separate web, database and judge providers
 
 AlgoPath consists of three runtime pieces: the **Next.js App**, **PostgreSQL**, and an **isolated Judge service**.
 

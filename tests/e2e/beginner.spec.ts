@@ -346,12 +346,12 @@ test('a real-world connection can be explored directly from a problem and comput
     )
     .toBe(true);
   await page.getByRole('link', { name: 'Real-world demo' }).click();
-  await expect(
-    page
-      .getByRole('spinbutton', { name: /Your budget/ })
-      .or(page.getByLabel('Capacity'))
-      .or(page.getByRole('heading').first()),
-  ).toBeVisible();
+  const budget = page.getByRole('spinbutton', { name: /Your budget/ });
+  await expect(budget).toHaveValue('20');
+  await budget.fill('14');
+  await expect(page.getByText('Notebook + Pencil set = $14', { exact: true })).toBeVisible();
+  await budget.fill('1');
+  await expect(page.getByText('No pair fits this budget', { exact: true })).toBeVisible();
   expect((await guestState(page))?.submissions).toHaveLength(0);
 });
 

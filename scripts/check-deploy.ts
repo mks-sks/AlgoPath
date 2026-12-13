@@ -30,8 +30,11 @@ if ((env.AUTH_SECRET?.trim().length ?? 0) < 32)
 const db = externalUrl(env.DATABASE_URL, ['postgresql:', 'postgres:']);
 if (!db || !['require', 'verify-full', 'verify-ca'].includes(db.searchParams.get('sslmode') ?? ''))
   errors.push('Set DATABASE_URL to a managed PostgreSQL URL with TLS enabled.');
-if (!externalUrl(env.JUDGE0_URL, ['https:']) || !env.JUDGE0_API_KEY?.trim())
-  errors.push('Configure the remote HTTPS JUDGE0_URL and its JUDGE0_API_KEY.');
+// Railway encrypts private service traffic over WireGuard. All public judges require HTTPS.
+const privateJudge =
+  env.RAILWAY_ENVIRONMENT_ID && env.JUDGE0_URL === 'http://judge.railway.internal:55440';
+if ((!privateJudge && !externalUrl(env.JUDGE0_URL, ['https:'])) || !env.JUDGE0_API_KEY?.trim())
+  errors.push('Configure an HTTPS or private Railway JUDGE0_URL and its JUDGE0_API_KEY.');
 if (!emailConfigured(env)) {
   const message = 'Password reset needs EMAIL_API_KEY, a verified EMAIL_FROM and APP_URL.';
   if (env.EMAIL_API_KEY || process.argv.includes('--require-email')) errors.push(message);

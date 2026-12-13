@@ -17,6 +17,25 @@ The setup script generates a random `AUTH_SECRET` if needed and starts PostgreSQ
 
 The seed is idempotent and preserves existing edited content. During intentional curriculum maintenance, `REFRESH_AUTHORED_CONTENT=true npm run db:seed` replaces authored content fields for known seed IDs; review and back up administrator edits before using that flag. It does not erase user progress or accounts.
 
+## Railway release
+
+The [Railway project definition](../.railway/railway.ts) provisions PostgreSQL, one private judge and a Next.js web service. Railway generates the session secret and judge key for each environment. The web service uses TLS for PostgreSQL and reaches the judge over [Railway's encrypted private network](https://docs.railway.com/networking/private-networking/how-it-works). Only the web service needs a public domain.
+
+1. Install dependencies with `npm ci`. Sign in with the [Railway CLI](https://docs.railway.com/infrastructure-as-code) and link the intended AlgoPath environment. For a first deployment, create an empty project. The file manages a whole environment, so always review the plan for unexpected changes or removals.
+2. Run `railway config plan` and then `railway config apply` for the initial setup or infrastructure changes. On first setup run `railway domain --service web` before uploading the app. This supplies the public hostname for session cookies and origin checks. Leave public networking off for the judge and database.
+3. After GitHub Actions passes on the selected commit, upload the tracked files from that revision. For a web-only release, skip the judge upload to preserve in-flight jobs. The CLI release process does not automatically deploy later pushes.
+
+```sh
+set -e
+revision=$(git rev-parse HEAD)
+release=$(mktemp -d)
+git archive "$revision" | tar -x -C "$release"
+railway up "$release" --path-as-root --service judge --message "$revision"
+railway up "$release" --path-as-root --service web --message "$revision"
+```
+
+The web pre-deploy command validates the production settings, migrates the schema and seeds missing curriculum records. It preserves existing edits by default. Check `railway service list` for successful deployments. Verify the public curriculum, login and a sample submission before announcing a release. The production origin is pinned to `https://algopath.up.railway.app` in the original project. Update that value if the domain changes. Other environments use their own generated domain. Set optional email and AI variables directly on the web service. Review backups, usage limits and the trial end date in Railway.
+
 ## Production deployment
 
 1. Provision a managed PostgreSQL database and a Node.js host capable of running Next.js server routes. A static export cannot run this application.
