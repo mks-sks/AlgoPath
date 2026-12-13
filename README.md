@@ -1,5 +1,7 @@
 # AlgoPath
 
+**[Open the live website](https://algopath.up.railway.app)**
+
 **Learn. Understand. Code. Master.**  
 _Created by Manoj Sharma_
 
