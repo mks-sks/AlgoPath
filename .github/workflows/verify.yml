@@ -35,8 +35,11 @@ jobs:
           cache: npm
       - name: Generate temporary credentials
         run: |
-          echo "AUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-          echo "JUDGE0_API_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          for name in AUTH_SECRET JUDGE0_API_KEY; do
+            value=$(openssl rand -hex 32)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
       - run: npm ci
       - run: npm run format:check && npm run lint && npm run typecheck
       - run: npm run db:migrate && npm run db:seed
@@ -48,7 +51,11 @@ jobs:
         run: |
           docker run -d --name judge -p 127.0.0.1:55440:55440 -e JUDGE_API_KEY="$JUDGE0_API_KEY" algopath-judge
           npm start &
-          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS "$JUDGE0_URL/health"
-          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS "$APP_URL/learn" -o /dev/null
+          # Docker can reset connections while the judge is still initializing.
+          wait_for_service() {
+            curl --retry 15 --retry-all-errors --retry-delay 2 --max-time 10 --retry-max-time 60 -fsS "$1" -o /dev/null
+          }
+          wait_for_service "$JUDGE0_URL/health" || { docker logs judge; exit 1; }
+          wait_for_service "$APP_URL/learn"
           npm run test:integration
           npm run test:e2e
