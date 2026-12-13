@@ -9,7 +9,11 @@ export const hiddenTestsStage1: Record<string, TestCase[]> = {
   ],
   'basics-fizz-label': [
     { input: '{"n":1}', output: '["1"]' },
-    { input: '{"n":15}', output: '["1","2","Three","4","Five","Three","7","8","Three","Five","11","Three","13","14","Both"]' },
+    {
+      input: '{"n":15}',
+      output:
+        '["1","2","Three","4","Five","Three","7","8","Three","Five","11","Three","13","14","Both"]',
+    },
     { input: '{"n":6}', output: '["1","2","Three","4","Five","Three"]' },
   ],
   'basics-count-vowels': [
@@ -52,7 +56,10 @@ export const hiddenTestsStage1: Record<string, TestCase[]> = {
   ],
   'boss-basics-gradebook': [
     { input: '{"records":[],"threshold":50}', output: '[]' },
-    { input: '{"records":[[100,50,0],[90,10,0],[70,10,5],[50,30,2]],"threshold":76}', output: '[100,100,76]' },
+    {
+      input: '{"records":[[100,50,0],[90,10,0],[70,10,5],[50,30,2]],"threshold":76}',
+      output: '[100,100,76]',
+    },
     { input: '{"records":[[10,0,10]],"threshold":0}', output: '[]' },
   ],
   'cpp-sum-io': [
@@ -101,8 +108,14 @@ export const hiddenTestsStage1: Record<string, TestCase[]> = {
     { input: '{"entries":[[-5,2,10],[5,10,1]]}', output: '[1,10]' },
   ],
   'boss-cpp-inventory-stl': [
-    { input: '{"ops":[["add",5],["add",5],["next",5],["del",5],["del",5],["next",5]]}', output: '[5,-1]' },
-    { input: '{"ops":[["add",-10],["add",0],["add",10],["next",-100],["next",1],["next",11]]}', output: '[-10,10,-1]' },
+    {
+      input: '{"ops":[["add",5],["add",5],["next",5],["del",5],["del",5],["next",5]]}',
+      output: '[5,-1]',
+    },
+    {
+      input: '{"ops":[["add",-10],["add",0],["add",10],["next",-100],["next",1],["next",11]]}',
+      output: '[-10,10,-1]',
+    },
     { input: '{"ops":[["add",3],["add",1],["add",2],["del",2],["next",2]]}', output: '[3]' },
   ],
   'comp-power-steps': [

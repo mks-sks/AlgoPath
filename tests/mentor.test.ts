@@ -25,3 +25,22 @@ describe('mentor graceful fallback', () => {
     expect(result.message).not.toContain('Accepted');
   });
 });
+
+it('uses the configured mentor for a signed-in learner', async () => {
+  vi.stubEnv('AI_API_KEY', 'test');
+  vi.stubEnv('AI_MODEL', 'configured');
+  vi.stubEnv('AI_BASE_URL', 'https://provider.example/v1/');
+  const send = vi
+    .fn()
+    .mockResolvedValue(
+      Response.json({ choices: [{ message: { content: 'Check your loop bound.' } }] }),
+    );
+  vi.stubGlobal('fetch', send);
+  expect(await requestMentor({ mode: 'hint' }, true)).toEqual({
+    source: 'ai',
+    available: true,
+    message: 'Check your loop bound.',
+  });
+  expect(send.mock.calls[0][0]).toBe('https://provider.example/v1/chat/completions');
+  expect(JSON.parse(send.mock.calls[0][1].body).model).toBe('configured');
+});

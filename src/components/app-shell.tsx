@@ -46,15 +46,30 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [focus, setFocus]);
   useEffect(() => {
     if (!open) return;
-    menu.current?.querySelector<HTMLAnchorElement>('a[aria-current], a')?.focus();
+    menu.current?.querySelector<HTMLAnchorElement>('a[aria-current]')?.focus();
+    if (!menu.current?.contains(document.activeElement)) menu.current?.querySelector('a')?.focus();
     const escape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpen(false);
         button.current?.focus();
       }
     };
+    const dismiss = (event: Event) => {
+      if (
+        event.target instanceof Node &&
+        !menu.current?.contains(event.target) &&
+        !button.current?.contains(event.target)
+      )
+        setOpen(false);
+    };
     window.addEventListener('keydown', escape);
-    return () => window.removeEventListener('keydown', escape);
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      window.removeEventListener('keydown', escape);
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
   }, [open]);
   const status =
     syncStatus === 'local'
@@ -107,13 +122,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="studio-controls">
             <Link
               className="shuffle-link"
+              aria-label="Shuffle"
               href="/shuffle"
               aria-current={
                 path.startsWith('/shuffle') || path.startsWith('/arena') ? 'page' : undefined
               }
             >
               <Shuffle size={16} />
-              Shuffle
+              <span>Shuffle</span>
             </Link>
             <button
               className="icon-button"
@@ -122,7 +138,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
             </button>
-            <Link className="avatar-link" aria-label="Profile" href="/profile">
+            <Link
+              className="avatar-link"
+              aria-current={path === '/profile' ? 'page' : undefined}
+              aria-label="Profile"
+              href="/profile"
+            >
               {session?.user?.name?.slice(0, 1).toUpperCase() || <UserRound size={17} />}
             </Link>
           </div>

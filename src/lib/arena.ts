@@ -31,3 +31,33 @@ export const countdown = (seconds: number) =>
   [Math.floor(Math.max(0, seconds) / 60), Math.max(0, seconds) % 60]
     .map((n) => String(n).padStart(2, '0'))
     .join(':');
+
+// Local recovery is optional. A storage quota or privacy setting must never block server saves.
+const pendingKey = (id: string) => 'algopath:assessment:' + id;
+
+export function persistPending(id: string, drafts: Record<string, string>) {
+  try {
+    if (Object.keys(drafts).length) localStorage.setItem(pendingKey(id), JSON.stringify(drafts));
+    else localStorage.removeItem(pendingKey(id));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function recoverPending(run: Pick<ArenaRun, 'id' | 'questionIds'>): Record<string, string> {
+  try {
+    const value = JSON.parse(localStorage.getItem(pendingKey(run.id)) || '{}');
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+    const drafts: Record<string, string> = {};
+    for (const id of run.questionIds) {
+      for (const language of ['cpp', 'python', 'javascript']) {
+        const key = id + ':' + language;
+        if (typeof value[key] === 'string') drafts[key] = value[key];
+      }
+    }
+    return drafts;
+  } catch {
+    return {};
+  }
+}

@@ -32,7 +32,7 @@ export async function PUT(request: Request) {
   try {
     sameOrigin(request);
     const user = await requireUser();
-    rateLimit(`projects:${user.id}`, 60);
+    await rateLimit(`projects:${user.id}`, 60);
     const input = z
       .object({ id: z.string().min(1).max(100), steps: z.array(z.boolean()).max(50) })
       .parse(await readJson(request, 10000));

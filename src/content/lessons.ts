@@ -20,8 +20,7 @@ export const lessons: Lesson[] = [
     example: {
       python: 'print("Hello, learner!")\nprint("One small step at a time.")',
       javascript: 'console.log("Hello, learner!");\nconsole.log("One small step at a time.");',
-      cpp:
-        '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello, learner!" << endl;\n    cout << "One small step at a time." << endl;\n    return 0;\n}',
+      cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello, learner!" << endl;\n    cout << "One small step at a time." << endl;\n    return 0;\n}',
     },
     walkthrough: [
       'The first instruction displays Hello, learner!',
@@ -68,8 +67,7 @@ export const lessons: Lesson[] = [
       python: 'score = 12\nbonus = score + 3\nscore = 20\nprint(bonus)\nprint(score)',
       javascript:
         'let score = 12;\nconst bonus = score + 3;\nscore = 20;\nconsole.log(bonus);\nconsole.log(score);',
-      cpp:
-        '#include <iostream>\nusing namespace std;\n\nint main() {\n    int score = 12;\n    const int bonus = score + 3;\n    score = 20;\n    cout << bonus << "\\n" << score << endl;\n    return 0;\n}',
+      cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    int score = 12;\n    const int bonus = score + 3;\n    score = 20;\n    cout << bonus << "\\n" << score << endl;\n    return 0;\n}',
     },
     walkthrough: [
       'score starts at 12.',
@@ -113,8 +111,7 @@ export const lessons: Lesson[] = [
         'age_text = "12"\nage = int(age_text)\nis_teen = age >= 13\nprint(age + 1)\nprint(is_teen)',
       javascript:
         'const ageText = "12";\nconst age = Number(ageText);\nconst isTeen = age >= 13;\nconsole.log(age + 1);\nconsole.log(isTeen);',
-      cpp:
-        '#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string ageText = "12";\n    int age = stoi(ageText);\n    bool isTeen = age >= 13;\n    cout << (age + 1) << "\\n" << boolalpha << isTeen << endl;\n    return 0;\n}',
+      cpp: '#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string ageText = "12";\n    int age = stoi(ageText);\n    bool isTeen = age >= 13;\n    cout << (age + 1) << "\\n" << boolalpha << isTeen << endl;\n    return 0;\n}',
     },
     walkthrough: [
       'age_text / ageText contains text.',
@@ -156,8 +153,7 @@ export const lessons: Lesson[] = [
         'def solve(data):\n    return "Hello, " + data["name"] + "!"\n\nprint(solve({"name": "Ari"}))',
       javascript:
         'function solve(data) {\n  return "Hello, " + data.name + "!";\n}\n\nconsole.log(solve({name: "Ari"}));',
-      cpp:
-        '#include <iostream>\n#include <string>\nusing namespace std;\n\nstring greet(string name) {\n    return "Hello, " + name + "!";\n}\n\nint main() {\n    cout << greet("Ari") << endl;\n    return 0;\n}',
+      cpp: '#include <iostream>\n#include <string>\nusing namespace std;\n\nstring greet(string name) {\n    return "Hello, " + name + "!";\n}\n\nint main() {\n    cout << greet("Ari") << endl;\n    return 0;\n}',
     },
     walkthrough: [
       'The input object contains a name field with the value Ari.',
@@ -200,8 +196,7 @@ export const lessons: Lesson[] = [
         'price = 6\nquantity = 3\ndiscount = 2\ntotal = price * quantity - discount\nprint(total)\nprint(total <= 20)',
       javascript:
         'const price = 6;\nconst quantity = 3;\nconst discount = 2;\nconst total = price * quantity - discount;\nconsole.log(total);\nconsole.log(total <= 20);',
-      cpp:
-        '#include <iostream>\nusing namespace std;\n\nint main() {\n    int price = 6, quantity = 3, discount = 2;\n    int total = price * quantity - discount;\n    cout << total << "\\n" << boolalpha << (total <= 20) << endl;\n    return 0;\n}',
+      cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    int price = 6, quantity = 3, discount = 2;\n    int total = price * quantity - discount;\n    cout << total << "\\n" << boolalpha << (total <= 20) << endl;\n    return 0;\n}',
     },
     walkthrough: [
       'Multiply 6 by 3 to get 18.',
@@ -244,8 +239,7 @@ export const lessons: Lesson[] = [
         'temperature = 0\nif temperature < 0:\n    print("freezing")\nelif temperature < 20:\n    print("cool")\nelse:\n    print("warm")',
       javascript:
         'const temperature = 0;\nif (temperature < 0) {\n  console.log("freezing");\n} else if (temperature < 20) {\n  console.log("cool");\n} else {\n  console.log("warm");\n}',
-      cpp:
-        '#include <iostream>\nusing namespace std;\n\nint main() {\n    int temperature = 0;\n    if (temperature < 0) {\n        cout << "freezing" << endl;\n    } else if (temperature < 20) {\n        cout << "cool" << endl;\n    } else {\n        cout << "warm" << endl;\n    }\n    return 0;\n}',
+      cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    int temperature = 0;\n    if (temperature < 0) {\n        cout << "freezing" << endl;\n    } else if (temperature < 20) {\n        cout << "cool" << endl;\n    } else {\n        cout << "warm" << endl;\n    }\n    return 0;\n}',
     },
     walkthrough: [
       '0 < 0 is false, so the freezing branch is skipped.',
@@ -286,8 +280,7 @@ export const lessons: Lesson[] = [
       python: 'total = 0\nfor number in range(1, 4):\n    total = total + number\nprint(total)',
       javascript:
         'let total = 0;\nfor (let number = 1; number < 4; number++) {\n  total = total + number;\n}\nconsole.log(total);',
-      cpp:
-        '#include <iostream>\nusing namespace std;\n\nint main() {\n    int total = 0;\n    for (int number = 1; number < 4; number++) {\n        total = total + number;\n    }\n    cout << total << endl;\n    return 0;\n}',
+      cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    int total = 0;\n    for (int number = 1; number < 4; number++) {\n        total = total + number;\n    }\n    cout << total << endl;\n    return 0;\n}',
     },
     walkthrough: [
       'Start total at 0.',
@@ -331,8 +324,7 @@ export const lessons: Lesson[] = [
         'def double(value):\n    return value * 2\n\nfirst = double(3)\nsecond = double(8)\nprint(first + second)',
       javascript:
         'function double(value) {\n  return value * 2;\n}\n\nconst first = double(3);\nconst second = double(8);\nconsole.log(first + second);',
-      cpp:
-        '#include <iostream>\nusing namespace std;\n\nint doubleValue(int value) {\n    return value * 2;\n}\n\nint main() {\n    int first = doubleValue(3);\n    int second = doubleValue(8);\n    cout << (first + second) << endl;\n    return 0;\n}',
+      cpp: '#include <iostream>\nusing namespace std;\n\nint doubleValue(int value) {\n    return value * 2;\n}\n\nint main() {\n    int first = doubleValue(3);\n    int second = doubleValue(8);\n    cout << (first + second) << endl;\n    return 0;\n}',
     },
     walkthrough: [
       'Define double. Defining it does not execute its body yet.',
@@ -379,8 +371,7 @@ export const lessons: Lesson[] = [
       python: 'scores = [4, 7, 2]\nprint(scores[1])\nfor score in scores:\n    print(score)',
       javascript:
         'const scores = [4, 7, 2];\nconsole.log(scores[1]);\nfor (const score of scores) {\n  console.log(score);\n}',
-      cpp:
-        '#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> scores = {4, 7, 2};\n    cout << scores[1] << endl;\n    for (int score : scores) {\n        cout << score << endl;\n    }\n    return 0;\n}',
+      cpp: '#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> scores = {4, 7, 2};\n    cout << scores[1] << endl;\n    for (int score : scores) {\n        cout << score << endl;\n    }\n    return 0;\n}',
     },
     walkthrough: [
       'The collection has three elements.',
@@ -423,8 +414,7 @@ export const lessons: Lesson[] = [
         'word = "code"\nprint(len(word))\nprint(word[0])\nmessage = "I can " + word\nprint(message)',
       javascript:
         'const word = "code";\nconsole.log(word.length);\nconsole.log(word[0]);\nconst message = "I can " + word;\nconsole.log(message);',
-      cpp:
-        '#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string word = "code";\n    cout << word.size() << "\\n" << word[0] << endl;\n    string message = "I can " + word;\n    cout << message << endl;\n    return 0;\n}',
+      cpp: '#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string word = "code";\n    cout << word.size() << "\\n" << word[0] << endl;\n    string message = "I can " + word;\n    cout << message << endl;\n    return 0;\n}',
     },
     walkthrough: [
       'code contains four simple characters.',
@@ -466,8 +456,7 @@ export const lessons: Lesson[] = [
         '# Bug: total is reset on every iteration.\nfor number in [2, 4, 6]:\n    total = 0\n    total = total + number\nprint(total)',
       javascript:
         '// Bug: total is reset on every iteration.\nlet total;\nfor (const number of [2, 4, 6]) {\n  total = 0;\n  total = total + number;\n}\nconsole.log(total);',
-      cpp:
-        '#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    // Bug: total is reset on every iteration.\n    int total = 0;\n    for (int number : vector<int>{2, 4, 6}) {\n        total = 0;\n        total = total + number;\n    }\n    cout << total << endl;\n    return 0;\n}',
+      cpp: '#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    // Bug: total is reset on every iteration.\n    int total = 0;\n    for (int number : vector<int>{2, 4, 6}) {\n        total = 0;\n        total = total + number;\n    }\n    cout << total << endl;\n    return 0;\n}',
     },
     walkthrough: [
       'The intended total is 2 + 4 + 6 = 12.',
@@ -510,8 +499,7 @@ export const lessons: Lesson[] = [
         'values = [-2, 0, 5, 3]\ncount = 0\nfor value in values:\n    if value > 0:\n        count = count + 1\nprint(count)',
       javascript:
         'const values = [-2, 0, 5, 3];\nlet count = 0;\nfor (const value of values) {\n  if (value > 0) {\n    count = count + 1;\n  }\n}\nconsole.log(count);',
-      cpp:
-        '#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> values = {-2, 0, 5, 3};\n    int count = 0;\n    for (int value : values) {\n        if (value > 0) count++;\n    }\n    cout << count << endl;\n    return 0;\n}',
+      cpp: '#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> values = {-2, 0, 5, 3};\n    int count = 0;\n    for (int value : values) {\n        if (value > 0) count++;\n    }\n    cout << count << endl;\n    return 0;\n}',
     },
     walkthrough: [
       'The input is a collection of numbers; the output is a count.',
@@ -554,8 +542,7 @@ export const lessons: Lesson[] = [
         'values = [4, 8, 6]\ntarget = 8\nfound = -1\nfor index in range(len(values)):\n    if values[index] == target:\n        found = index\n        break\nprint(found)',
       javascript:
         'const values = [4, 8, 6];\nconst target = 8;\nlet found = -1;\nfor (let index = 0; index < values.length; index++) {\n  if (values[index] === target) {\n    found = index;\n    break;\n  }\n}\nconsole.log(found);',
-      cpp:
-        '#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> values = {4, 8, 6};\n    int target = 8, found = -1;\n    for (int index = 0; index < (int)values.size(); index++) {\n        if (values[index] == target) {\n            found = index;\n            break;\n        }\n    }\n    cout << found << endl;\n    return 0;\n}',
+      cpp: '#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> values = {4, 8, 6};\n    int target = 8, found = -1;\n    for (int index = 0; index < (int)values.size(); index++) {\n        if (values[index] == target) {\n            found = index;\n            break;\n        }\n    }\n    cout << found << endl;\n    return 0;\n}',
     },
     walkthrough: [
       'Initialize found to -1.',
@@ -600,8 +587,7 @@ export const lessons: Lesson[] = [
         '# A different example: shipping fees.\ndef shipping_fee(items):\n    if items == 0:\n        return 0\n    if items < 3:\n        return 4\n    return 2\n\nprint(shipping_fee(3))',
       javascript:
         '// A different example: shipping fees.\nfunction shippingFee(items) {\n  if (items === 0) return 0;\n  if (items < 3) return 4;\n  return 2;\n}\n\nconsole.log(shippingFee(3));',
-      cpp:
-        '#include <iostream>\nusing namespace std;\n\nint shippingFee(int items) {\n    if (items == 0) return 0;\n    if (items < 3) return 4;\n    return 2;\n}\n\nint main() {\n    cout << shippingFee(3) << endl;\n    return 0;\n}',
+      cpp: '#include <iostream>\nusing namespace std;\n\nint shippingFee(int items) {\n    if (items == 0) return 0;\n    if (items < 3) return 4;\n    return 2;\n}\n\nint main() {\n    cout << shippingFee(3) << endl;\n    return 0;\n}',
     },
     walkthrough: [
       'The function receives one quantity.',
@@ -645,8 +631,7 @@ export const lessons: Lesson[] = [
         'values = [5, -1, 0, 8]\npositive = 0\nfor value in values:\n    if value > 0:\n        positive += 1\nprint(positive)',
       javascript:
         'const values = [5, -1, 0, 8];\nlet positive = 0;\nfor (const value of values) {\n  if (value > 0) positive += 1;\n}\nconsole.log(positive);',
-      cpp:
-        '#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> values = {5, -1, 0, 8};\n    int positive = 0;\n    for (int value : values) {\n        if (value > 0) positive++;\n    }\n    cout << positive << endl;\n    return 0;\n}',
+      cpp: '#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> values = {5, -1, 0, 8};\n    int positive = 0;\n    for (int value : values) {\n        if (value > 0) positive++;\n    }\n    cout << positive << endl;\n    return 0;\n}',
     },
     walkthrough: [
       'Visit 5: increase the count to 1.',
@@ -690,8 +675,7 @@ export const lessons: Lesson[] = [
         'def first_index(values, target):\n    for index in range(len(values)):\n        if values[index] == target:\n            return index\n    return -1\n\nprint(first_index([7, 2, 7], 7))',
       javascript:
         'function firstIndex(values, target) {\n  for (let index = 0; index < values.length; index++) {\n    if (values[index] === target) return index;\n  }\n  return -1;\n}\n\nconsole.log(firstIndex([7, 2, 7], 7));',
-      cpp:
-        'int firstIndex(const vector<int>& values, int target) {\n    for (int index = 0; index < (int)values.size(); index++) {\n        if (values[index] == target) return index;\n    }\n    return -1;\n}',
+      cpp: 'int firstIndex(const vector<int>& values, int target) {\n    for (int index = 0; index < (int)values.size(); index++) {\n        if (values[index] == target) return index;\n    }\n    return -1;\n}',
     },
     walkthrough: [
       'Compare the value at index 0 with 7.',
@@ -735,8 +719,7 @@ export const lessons: Lesson[] = [
         'def search(values, target):\n    low, high = 0, len(values) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if values[mid] == target:\n            return mid\n        if values[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1',
       javascript:
         'function search(values, target) {\n  let low = 0, high = values.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (values[mid] === target) return mid;\n    if (values[mid] < target) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}',
-      cpp:
-        'int search(const vector<int>& values, int target) {\n    int low = 0, high = (int)values.size() - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (values[mid] == target) return mid;\n        if (values[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}',
+      cpp: 'int search(const vector<int>& values, int target) {\n    int low = 0, high = (int)values.size() - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (values[mid] == target) return mid;\n        if (values[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}',
     },
     walkthrough: [
       'For [2, 5, 9, 14, 20] and target 14, start with low 0 and high 4.',
@@ -785,8 +768,7 @@ export const lessons: Lesson[] = [
         'values = [5, 2, 4]\nfor end in range(len(values) - 1, 0, -1):\n    for index in range(end):\n        if values[index] > values[index + 1]:\n            values[index], values[index + 1] = values[index + 1], values[index]\nprint(values)',
       javascript:
         'const values = [5, 2, 4];\nfor (let end = values.length - 1; end > 0; end--) {\n  for (let i = 0; i < end; i++) {\n    if (values[i] > values[i + 1]) {\n      [values[i], values[i + 1]] = [values[i + 1], values[i]];\n    }\n  }\n}\nconsole.log(values);',
-      cpp:
-        'vector<int> values = {5, 2, 4};\nfor (int end = (int)values.size() - 1; end > 0; end--) {\n    for (int i = 0; i < end; i++) {\n        if (values[i] > values[i + 1]) swap(values[i], values[i + 1]);\n    }\n}',
+      cpp: 'vector<int> values = {5, 2, 4};\nfor (int end = (int)values.size() - 1; end > 0; end--) {\n    for (int i = 0; i < end; i++) {\n        if (values[i] > values[i + 1]) swap(values[i], values[i + 1]);\n    }\n}',
     },
     walkthrough: [
       'Compare 5 and 2; swap to get [2, 5, 4].',
@@ -834,8 +816,7 @@ export const lessons: Lesson[] = [
         'def find_pair(prices, budget):\n    seen = {}\n    for index, price in enumerate(prices):\n        complement = budget - price\n        if complement in seen:\n            return [seen[complement], index]\n        if price not in seen:\n            seen[price] = index\n    return []',
       javascript:
         'function findPair(prices, budget) {\n  const seen = new Map();\n  for (let i = 0; i < prices.length; i++) {\n    const complement = budget - prices[i];\n    if (seen.has(complement)) return [seen.get(complement), i];\n    if (!seen.has(prices[i])) seen.set(prices[i], i);\n  }\n  return [];\n}',
-      cpp:
-        'vector<int> findPair(const vector<int>& prices, int budget) {\n    unordered_map<int, int> seen;\n    for (int i = 0; i < (int)prices.size(); i++) {\n        int complement = budget - prices[i];\n        if (seen.count(complement)) return {seen[complement], i};\n        seen.emplace(prices[i], i);\n    }\n    return {};\n}',
+      cpp: 'vector<int> findPair(const vector<int>& prices, int budget) {\n    unordered_map<int, int> seen;\n    for (int i = 0; i < (int)prices.size(); i++) {\n        int complement = budget - prices[i];\n        if (seen.count(complement)) return {seen[complement], i};\n        seen.emplace(prices[i], i);\n    }\n    return {};\n}',
     },
     walkthrough: [
       'For [12, 7, 18] and budget 30, price 12 needs 18. Store 12 at index 0.',
@@ -883,8 +864,7 @@ export const lessons: Lesson[] = [
         'values = [3, 1, 5, 2]\nk = 2\nwindow = 0\nfor index in range(k):\n    window += values[index]\nbest = window\nfor right in range(k, len(values)):\n    window += values[right] - values[right - k]\n    best = max(best, window)\nprint(best)',
       javascript:
         'const values = [3, 1, 5, 2];\nconst k = 2;\nlet window = 0;\nfor (let i = 0; i < k; i++) window += values[i];\nlet best = window;\nfor (let right = k; right < values.length; right++) {\n  window += values[right] - values[right - k];\n  best = Math.max(best, window);\n}\nconsole.log(best);',
-      cpp:
-        'vector<int> values = {3, 1, 5, 2};\nint k = 2, window = 0;\nfor (int i = 0; i < k; i++) window += values[i];\nint best = window;\nfor (int right = k; right < (int)values.size(); right++) {\n    window += values[right] - values[right - k];\n    best = max(best, window);\n}',
+      cpp: 'vector<int> values = {3, 1, 5, 2};\nint k = 2, window = 0;\nfor (int i = 0; i < k; i++) window += values[i];\nint best = window;\nfor (int right = k; right < (int)values.size(); right++) {\n    window += values[right] - values[right - k];\n    best = max(best, window);\n}',
     },
     walkthrough: [
       'The first window [3, 1] sums to 4.',
@@ -933,8 +913,7 @@ export const lessons: Lesson[] = [
         'def balanced(text):\n    stack = []\n    for char in text:\n        if char == "(":\n            stack.append(char)\n        else:\n            if not stack:\n                return False\n            stack.pop()\n    return len(stack) == 0',
       javascript:
         'function balanced(text) {\n  const stack = [];\n  for (const char of text) {\n    if (char === "(") stack.push(char);\n    else {\n      if (stack.length === 0) return false;\n      stack.pop();\n    }\n  }\n  return stack.length === 0;\n}',
-      cpp:
-        'bool balanced(const string& text) {\n    stack<char> st;\n    for (char c : text) {\n        if (c == \'(\') st.push(c);\n        else {\n            if (st.empty()) return false;\n            st.pop();\n        }\n    }\n    return st.empty();\n}',
+      cpp: "bool balanced(const string& text) {\n    stack<char> st;\n    for (char c : text) {\n        if (c == '(') st.push(c);\n        else {\n            if (st.empty()) return false;\n            st.pop();\n        }\n    }\n    return st.empty();\n}",
     },
     walkthrough: [
       'For (()), push the first opening parenthesis.',
@@ -982,8 +961,7 @@ export const lessons: Lesson[] = [
         'def total(n):\n    if n == 0:\n        return 0\n    return n + total(n - 1)\n\nprint(total(3))',
       javascript:
         'function total(n) {\n  if (n === 0) return 0;\n  return n + total(n - 1);\n}\n\nconsole.log(total(3));',
-      cpp:
-        'int total(int n) {\n    if (n == 0) return 0;\n    return n + total(n - 1);\n}',
+      cpp: 'int total(int n) {\n    if (n == 0) return 0;\n    return n + total(n - 1);\n}',
     },
     walkthrough: [
       'total(3) waits for 3 + total(2).',

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireUser } from '@/lib/server/authorization';
 import { ApiError, errorResponse, readJson, sameOrigin } from '@/lib/server/http';
-import { getLearnerEnvelope, saveLearner } from '@/lib/server/learner';
+import { getLearnerEnvelope, writeLearner } from '@/lib/server/learner';
 import { rateLimit } from '@/lib/server/rate-limit';
 export async function GET() {
   try {
@@ -17,14 +17,14 @@ export async function PUT(request: Request) {
     sameOrigin(request);
     const user = await requireUser();
     userId = user.id;
-    rateLimit(`learner:${user.id}`, 120);
+    await rateLimit(`learner:${user.id}`, 120);
     const match = request.headers.get('if-match')?.replace(/^"|"$/g, '');
     if (!match || !/^\d+$/.test(match))
       throw new ApiError(428, 'REVISION_REQUIRED', 'Load your current progress before saving.');
     const revision = Number(match);
     if (!Number.isSafeInteger(revision))
       throw new ApiError(400, 'INVALID_REVISION', 'Invalid progress revision.');
-    await saveLearner(user.id, await readJson(request), revision);
+    await writeLearner(user.id, await readJson(request, 3 * 1024 * 1024), revision);
     return NextResponse.json(await getLearnerEnvelope(user.id));
   } catch (error) {
     if (error instanceof ApiError && error.code === 'REVISION_CONFLICT' && userId) {

@@ -28,7 +28,11 @@ export const hiddenTestsStage6b: Record<string, TestCase[]> = {
   ],
   'rt-range-sum-mutable': [
     { input: '{"nums":[0,0,0],"ops":[["sum",0,2],["set",2,10],["sum",1,2]]}', output: '[0,10]' },
-    { input: '{"nums":[1000000000,1000000000],"ops":[["sum",0,1],["set",0,-1000000000],["sum",0,1]]}', output: '[2000000000,0]' },
+    {
+      input:
+        '{"nums":[1000000000,1000000000],"ops":[["sum",0,1],["set",0,-1000000000],["sum",0,1]]}',
+      output: '[2000000000,0]',
+    },
     { input: '{"nums":[5,-3,2,8],"ops":[["sum",1,3],["set",2,0],["sum",0,3]]}', output: '[7,10]' },
   ],
   'rt-smaller-after-self': [
@@ -38,7 +42,10 @@ export const hiddenTestsStage6b: Record<string, TestCase[]> = {
   ],
   'boss-rt-lazy-range-add': [
     { input: '{"nums":[5],"ops":[["sum",0,0],["add",0,0,7],["sum",0,0]]}', output: '[5,12]' },
-    { input: '{"nums":[1,1,1,1,1],"ops":[["add",0,4,2],["add",1,3,-1],["sum",0,4],["sum",2,2]]}', output: '[12,2]' },
+    {
+      input: '{"nums":[1,1,1,1,1],"ops":[["add",0,4,2],["add",1,3,-1],["sum",0,4],["sum",2,2]]}',
+      output: '[12,2]',
+    },
     { input: '{"nums":[-5,5],"ops":[["add",0,1,1000000000],["sum",0,1]]}', output: '[2000000000]' },
   ],
   'str-repeated-dna-hash': [

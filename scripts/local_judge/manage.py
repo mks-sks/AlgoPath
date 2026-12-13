@@ -72,7 +72,7 @@ def start():
         with (DATA / "service.log").open("ab") as log:
             process = subprocess.Popen(
                 [str(PYTHON), "-EsB", str(Path(__file__).with_name("service.py"))],
-                cwd=DATA, env={"PATH": os.defpath}, stdout=log, stderr=log,
+                cwd=DATA, env={"PATH": os.environ.get("PATH", os.defpath)}, stdout=log, stderr=log,
                 stdin=subprocess.DEVNULL, start_new_session=True,
             )
         for _ in range(150):
@@ -131,7 +131,17 @@ def main():
     if settings[0] not in ("", URL) or settings[1] or (settings[2] and not settings[0]):
         raise SystemExit("An external judge is already configured. Its settings were preserved.")
     DATA.mkdir(mode=0o700, parents=True, exist_ok=True)
+    subprocess.run(
+        ["npm", "ci", "--ignore-scripts", "--no-fund", "--no-audit"],
+        cwd=Path(__file__).parent, check=True,
+    )
     install()
+    if healthy():
+        control("/control/stop", "POST")
+        for _ in range(100):
+            if not healthy():
+                break
+            time.sleep(0.1)
     start()
     configure()
     print("Restart the application to load its local judge settings.")

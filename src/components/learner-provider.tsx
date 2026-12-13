@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { SessionProvider, useSession } from 'next-auth/react';
+import { learnerWrite } from '@/lib/learner-write';
 import { CurriculumProvider } from './curriculum-provider';
 import type { LearnerState, Preferences, Language, SubmissionRecord } from '@/lib/types';
 import {
@@ -44,6 +45,7 @@ interface LearnerContext {
   savePosition: (lessonId: string, position: number) => void;
   recordAnswer: (lessonId: string, correct: boolean) => void;
   completeLesson: (lessonId: string, topicId: string, correct: boolean) => void;
+  rememberLanguage: (key: string, language: Language) => void;
   saveDraft: (id: string, language: Language, source: string, scope?: 'boss' | 'shuffle') => void;
   recordSubmission: (record: SubmissionRecord) => void;
   recordHint: (id: string) => void;
@@ -237,10 +239,11 @@ function LearnerProvider({ children }: { children: ReactNode }) {
       inFlight.current = controller;
       setSyncStatus('saving');
       try {
+        const write = learnerWrite(snapshot.state, snapshot.base);
         const response = await fetch('/api/learner', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', 'If-Match': String(snapshot.revision) },
-          body: JSON.stringify({ ...snapshot.state, submissions: [] }),
+          body: write.body,
           signal: controller.signal,
         });
         const data = await response.json();
@@ -270,7 +273,7 @@ function LearnerProvider({ children }: { children: ReactNode }) {
         const remote = sanitizeState(data.state);
         // Remove a guest copy only after its imported snapshot is acknowledged, and
         // only if no other tab has changed that guest copy in the meantime.
-        if (snapshot.guestImport) {
+        if (snapshot.guestImport && !write.partial) {
           try {
             const raw = localStorage.getItem(snapshot.guestImport.key);
             if (raw && fingerprint(raw) === snapshot.guestImport.fingerprint)
@@ -282,19 +285,19 @@ function LearnerProvider({ children }: { children: ReactNode }) {
         setStored((current) => {
           if (!current || current.owner !== snapshot.owner) return current;
           const merged =
-            current.generation === snapshot.generation
+            !write.partial && current.generation === snapshot.generation
               ? remote
-              : mergeLearnerStates(snapshot.state, current.state, remote).state;
+              : mergeLearnerStates(write.acknowledged, current.state, remote).state;
           return {
             ...current,
             state: merged,
             base: remote,
             revision: data.revision,
             dirty: hasLocalChanges(merged, remote),
-            guestImport: undefined,
+            guestImport: write.partial ? snapshot.guestImport : undefined,
           };
         });
-        setSyncStatus('saved');
+        setSyncStatus(write.partial ? 'saving' : 'saved');
         setSyncError('');
       } catch (error) {
         if (error instanceof Error && error.name !== 'AbortError') {
@@ -424,6 +427,20 @@ function LearnerProvider({ children }: { children: ReactNode }) {
               },
             ],
       })),
+    [change],
+  );
+  const rememberLanguage = useCallback(
+    (key: string, language: Language) =>
+      change((s) => {
+        const data = s.practiceData ?? { bookmarks: {}, recent: {}, activity: {} };
+        return {
+          ...s,
+          practiceData: {
+            ...data,
+            draftLanguages: { ...data.draftLanguages, [key]: language },
+          },
+        };
+      }),
     [change],
   );
   const saveDraft = useCallback(
@@ -585,6 +602,7 @@ function LearnerProvider({ children }: { children: ReactNode }) {
         savePosition,
         recordAnswer,
         completeLesson,
+        rememberLanguage,
         saveDraft,
         recordSubmission,
         recordHint,

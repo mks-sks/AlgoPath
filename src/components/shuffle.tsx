@@ -3,7 +3,15 @@ import { SolutionExplanation } from './solution-explanation';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Shuffle, Eye, Flag, ArrowRight, CheckCircle2, SlidersHorizontal, Timer } from 'lucide-react';
+import {
+  Shuffle,
+  Eye,
+  Flag,
+  ArrowRight,
+  CheckCircle2,
+  SlidersHorizontal,
+  Timer,
+} from 'lucide-react';
 import { useLearner } from './learner-provider';
 import { useCurriculum } from './curriculum-provider';
 import { Arena } from './arena';
@@ -127,7 +135,9 @@ export function ShufflePractice({ quick = false }: { quick?: boolean }) {
     { topics, problems, loading } = useCurriculum();
   const initialMode = (params.get('mode') as ShuffleMode) || 'global';
   const initialDiff = (params.get('difficulty') as Difficulty) || 'Mixed';
-  const [view, setView] = useState<'random' | 'oa'>(params.get('tab') === 'oa' && !quick ? 'oa' : 'random');
+  const [view, setView] = useState<'random' | 'oa'>(
+    params.get('tab') === 'oa' && !quick ? 'oa' : 'random',
+  );
   const [showSettings, setShowSettings] = useState(false);
   const [mode, setMode] = useState<ShuffleMode>(
     ['global', 'smart', 'weak', 'unsolved'].includes(initialMode) ? initialMode : 'global',
@@ -167,7 +177,12 @@ export function ShufflePractice({ quick = false }: { quick?: boolean }) {
         <div>
           <h1>{quick ? 'Quick Challenge' : 'Shuffle'}</h1>
           {!quick && (
-            <div className="seg-group" role="tablist" aria-label="Practice mode" style={{ marginTop: 10 }}>
+            <div
+              className="seg-group"
+              role="tablist"
+              aria-label="Practice mode"
+              style={{ marginTop: 10 }}
+            >
               <button
                 type="button"
                 role="tab"
@@ -269,7 +284,9 @@ export function ShufflePractice({ quick = false }: { quick?: boolean }) {
                 </label>
               )}
               {!!ends && (
-                <strong>{now >= ends ? 'Time is up' : countdown(Math.ceil((ends - now) / 1000))}</strong>
+                <strong>
+                  {now >= ends ? 'Time is up' : countdown(Math.ceil((ends - now) / 1000))}
+                </strong>
               )}
               <span className="badge">{pool.length} eligible</span>
             </div>

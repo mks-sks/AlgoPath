@@ -145,7 +145,9 @@ export function solveResourceAllocation(jobs: AllocationJob[], capacity: number)
   // Compare against greedy value-per-GB
   let greedyCap = cap;
   let greedyImpact = 0;
-  const byRatio = [...jobs].sort((a, b) => b.impact / Math.max(1, b.ram) - a.impact / Math.max(1, a.ram));
+  const byRatio = [...jobs].sort(
+    (a, b) => b.impact / Math.max(1, b.ram) - a.impact / Math.max(1, a.ram),
+  );
   for (const job of byRatio) {
     if (job.ram <= greedyCap) {
       greedyCap -= job.ram;
@@ -170,7 +172,11 @@ export interface SegmentNodeInfo {
   status: 'covered' | 'partial' | 'outside';
 }
 
-export function buildAndQuerySegmentMax(values: number[], ql: number, qr: number): {
+export function buildAndQuerySegmentMax(
+  values: number[],
+  ql: number,
+  qr: number,
+): {
   maxVal: number;
   nodesVisited: number;
   tree: SegmentNodeInfo[];

@@ -50,7 +50,28 @@ test('a blind mock survives refresh, accepts a judged solution and closes at its
     await page.keyboard.insertText(code!);
     await page.getByRole('button', { name: 'Submit solution' }).click();
     await expect(page.getByRole('button', { name: 'Q1 · Solved' })).toBeVisible({ timeout: 45000 });
+    // Hold the server acknowledgement until the first editor has been locked.
+    let release!: () => void;
+    const pendingSwitch = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/api/arena', async (route) => {
+      if (route.request().method() === 'PATCH' && route.request().postDataJSON().current === 1) {
+        await pendingSwitch;
+      }
+      await route.continue();
+    });
     await page.getByRole('button', { name: 'Q2 · Unanswered' }).click();
+    try {
+      await expect(page.getByText('Switching questions…')).toBeVisible();
+      await expect(editor).toHaveCount(0);
+    } finally {
+      release();
+    }
+    await expect(page.getByRole('button', { name: 'Q2 · Unanswered' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await editor.click();
     await editor.press('ControlOrMeta+A');
     await page.keyboard.insertText('# assessment draft survives refresh');
@@ -60,6 +81,15 @@ test('a blind mock survives refresh, accepts a judged solution and closes at its
       'aria-pressed',
       'true',
     );
+    await expect
+      .poll(async () => {
+        const saved = await db.assessment.findUniqueOrThrow({ where: { id: run.id } });
+        return saved.drafts;
+      })
+      .toMatchObject({
+        [run.questionIds[0] + ':python']: code,
+        [run.questionIds[1] + ':python']: '# assessment draft survives refresh',
+      });
     await db.assessment.update({
       where: { id: run.id },
       data: { endsAt: new Date(Date.now() + 3500) },

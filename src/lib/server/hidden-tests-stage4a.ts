@@ -72,7 +72,10 @@ export const hiddenTestsStage4a: Record<string, TestCase[]> = {
     { input: '{"n":2,"updates":[[1,1,10]]}', output: '[0,10]' },
   ],
   'ps-2d-range-sum': [
-    { input: '{"grid":[[1,2],[3,4]],"queries":[[0,0,0,1],[0,0,1,1],[1,1,1,1]]}', output: '[3,10,4]' },
+    {
+      input: '{"grid":[[1,2],[3,4]],"queries":[[0,0,0,1],[0,0,1,1],[1,1,1,1]]}',
+      output: '[3,10,4]',
+    },
     { input: '{"grid":[[-1,-2],[-3,-4]],"queries":[[0,0,1,1]]}', output: '[-10]' },
     { input: '{"grid":[[1,1,1],[1,1,1]],"queries":[[0,1,1,2]]}', output: '[4]' },
   ],

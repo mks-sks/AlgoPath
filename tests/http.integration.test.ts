@@ -1,3 +1,4 @@
+import { localJudgeEnabled } from './local-judge';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomBytes, createHash } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
@@ -141,6 +142,46 @@ describe.skipIf(!enabled)('real HTTP authenticated journey', () => {
     expect(stale.status).toBe(409);
     expect((await stale.json()).revision).toBe(updated.revision);
   }, 30000);
+  it('accepts the legacy 300-draft upload and retains omitted drafts during incremental saves', async () => {
+    const { state, revision } = await (await client('/api/learner')).json();
+    const { problems } = await (await client('/api/curriculum')).json();
+    const keys: string[] = problems.slice(0, 300).map((p: { id: string }) => p.id + ':cpp');
+    state.drafts = Object.fromEntries(
+      keys.map((key, index) => [key, ('// ' + index).padEnd(1700)]),
+    );
+    state.practiceData = {
+      ...state.practiceData,
+      blindDrafts: { 'shuffle:greeting:cpp': '// saved' },
+    };
+    const save = (body: string, rev: number) =>
+      client('/api/learner', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json', 'if-match': String(rev) },
+        body,
+      });
+    const full = JSON.stringify(state);
+    expect(Buffer.byteLength(full)).toBeGreaterThan(500000);
+    const initial = await save(full, revision);
+    expect(initial.status).toBe(200);
+    const first = await initial.json();
+    expect(first.state.drafts).toMatchObject(state.drafts);
+    const delta = JSON.stringify({
+      ...state,
+      draftMode: 'merge',
+      drafts: { [keys[0]]: '// updated' },
+      practiceData: { ...state.practiceData, blindDrafts: { 'boss:greeting:cpp': '// boss' } },
+    });
+    const saved = await save(delta, first.revision);
+    expect(saved.status).toBe(200);
+    const updated = await saved.json();
+    expect(updated.state.drafts[keys[0]]).toBe('// updated');
+    expect(updated.state.drafts[keys[299]]).toBe(state.drafts[keys[299]]);
+    expect(updated.state.practiceData.blindDrafts).toEqual({
+      'shuffle:greeting:cpp': '// saved',
+      'boss:greeting:cpp': '// boss',
+    });
+    expect((await save(delta, first.revision)).status).toBe(409);
+  }, 30000);
   it('does not expose hidden test cases in public curriculum', async () => {
     const curriculum = await (await client('/api/curriculum')).json();
     expect(curriculum.problems.length).toBeGreaterThan(0);
@@ -168,7 +209,7 @@ describe.skipIf(!enabled)('real HTTP authenticated journey', () => {
       expect(result).not.toHaveProperty('verdict');
     },
   );
-  const localJudge = process.env.JUDGE0_URL === 'http://127.0.0.1:55440';
+  const localJudge = localJudgeEnabled();
   it.skipIf(!localJudge).each([
     [
       'python',
@@ -201,7 +242,12 @@ describe.skipIf(!enabled)('real HTTP authenticated journey', () => {
       'submit',
       'Wrong Answer',
     ],
-    ['cpp', 'class Solution { public: string greeting(string name) { int x = ; return ""; } };', 'run', 'Compilation Error'],
+    [
+      'cpp',
+      'class Solution { public: string greeting(string name) { int x = ; return ""; } };',
+      'run',
+      'Compilation Error',
+    ],
   ])(
     'executes %s in the local sandbox and grades %s as %s / %s',
     async (language, source, mode, expected) => {
@@ -225,7 +271,13 @@ describe.skipIf(!enabled)('real HTTP authenticated journey', () => {
             expect(poll.status).toBe(200);
             const result = await poll.json();
             if (result.status !== 'completed') return result.status;
+            expect(result).not.toHaveProperty('source');
             if (mode === 'submit') {
+              const detail = await client(
+                '/api/judge?code=1&id=' + encodeURIComponent(submissionId),
+              );
+              expect(detail.headers.get('cache-control')).toContain('no-store');
+              expect(await detail.json()).toMatchObject({ source, language, submissionId });
               expect(result.results.some((row: { hidden: boolean }) => row.hidden)).toBe(true);
               for (const row of result.results.filter((row: { hidden: boolean }) => row.hidden)) {
                 for (const field of ['input', 'expected', 'actual', 'error'])

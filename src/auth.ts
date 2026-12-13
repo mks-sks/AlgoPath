@@ -26,7 +26,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = credentialsSchema.safeParse(credentials);
         if (!parsed.success) return null;
         try {
-          rateLimit(`login:${requestKey(request)}:${parsed.data.email}`, 10, 15 * 60000);
+          await rateLimit(`login:${requestKey(request)}:${parsed.data.email}`, 10, 15 * 60000);
         } catch {
           return null;
         }

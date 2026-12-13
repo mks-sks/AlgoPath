@@ -163,7 +163,12 @@ async function main() {
         status: 'PUBLISHED',
       },
       update: refresh
-        ? { topicId: item.topicId, title: item.title, difficulty: item.difficulty, content: json(item) }
+        ? {
+            topicId: item.topicId,
+            title: item.title,
+            difficulty: item.difficulty,
+            content: json(item),
+          }
         : {},
     });
     for (const language of ['python', 'javascript', 'cpp'] as const)

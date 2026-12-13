@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { arenaOwner, startRun, readRun, changeRun } from '@/lib/server/arena';
 import { ApiError, errorResponse, sameOrigin, readJson } from '@/lib/server/http';
 import { db } from '@/lib/server/db';
-import { rateLimit } from '@/lib/server/rate-limit';
+import { rateLimit, requestKey } from '@/lib/server/rate-limit';
 const start = z.object({
   count: z.number().int().min(1).max(4),
   duration: z.union([z.literal(30), z.literal(60), z.literal(90), z.literal(120)]),
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   try {
     sameOrigin(req);
     const input = start.parse(await readJson(req, 12000));
-    rateLimit('arena-start:' + (req.headers.get('x-forwarded-for') || 'local'), 25);
+    await rateLimit('arena-start:' + requestKey(req), 25);
     const owner = await arenaOwner(true);
     return NextResponse.json({ run: await startRun(owner!, input) });
   } catch (e) {

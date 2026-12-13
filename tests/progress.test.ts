@@ -36,11 +36,18 @@ describe('learning recommendations and practice filters', () => {
     expect(
       filterProblems(problems, s, {
         status: 'solved',
-        query: 'personal',
+        query: '  PeRsoNaL  ',
         difficulty: 'Starter',
       }).map((p) => p.id),
     ).toEqual(['greeting']);
     expect(filterProblems(problems, s, { status: 'solved', topic: 'arrays' })).toEqual([]);
+  });
+  it('accepts problem IDs and ignores whitespace-only queries', () => {
+    const state = emptyState();
+    expect(filterProblems(problems, state, { query: ' budget-pair ' }).map((p) => p.id)).toContain(
+      'budget-pair',
+    );
+    expect(filterProblems(problems, state, { query: '   ' })).toHaveLength(problems.length);
   });
   it('checks all lessons in a prerequisite topic rather than an absent lesson ID', () => {
     const s = emptyState();

@@ -7,7 +7,13 @@ import { useCurriculum } from './curriculum-provider';
 import { useLearner } from './learner-provider';
 import { BlindWorkspace } from './shuffle';
 import { levels, topicEvidence, type Difficulty } from '@/lib/practice-engine';
-import { questionStatus, countdown, type ArenaRun } from '@/lib/arena';
+import {
+  questionStatus,
+  countdown,
+  persistPending,
+  recoverPending,
+  type ArenaRun,
+} from '@/lib/arena';
 import type { Language } from '@/lib/types';
 type History = Pick<ArenaRun, 'id' | 'startedAt' | 'questionIds' | 'finishedAt'>[];
 type Draft = { problemId: string; language: Language; source: string };
@@ -27,20 +33,13 @@ async function api(method: string, body?: object, id?: string) {
     });
   return data as { run: ArenaRun | null; history?: History };
 }
-const pendingKey = (id: string) => 'algopath:assessment:' + id;
-function recover(id: string): Record<string, string> {
-  try {
-    return JSON.parse(localStorage.getItem(pendingKey(id)) || '{}');
-  } catch {
-    return {};
-  }
-}
 export function Arena({ embedded = false }: { embedded?: boolean }) {
   const { problems, topics } = useCurriculum(),
     { state } = useLearner();
   const [run, setRun] = useState<ArenaRun | null>(null),
     [history, setHistory] = useState<History>([]),
     [busy, setBusy] = useState(false),
+    [storageWarning, setStorageWarning] = useState(false),
     [loaded, setLoaded] = useState(false),
     [error, setError] = useState(''),
     [now, setNow] = useState(Date.now),
@@ -62,10 +61,11 @@ export function Arena({ embedded = false }: { embedded?: boolean }) {
     async (id?: string) => {
       const data = await api('GET', undefined, id);
       if (data.history) setHistory(data.history);
-      if (data.run?.id !== live.current?.id) pending.current = data.run ? recover(data.run.id) : {};
+      if (data.run?.id !== live.current?.id)
+        pending.current = data.run ? recoverPending(data.run) : {};
       if (data.run?.finishedAt) {
         pending.current = {};
-        localStorage.removeItem(pendingKey(data.run.id));
+        persistPending(data.run.id, {});
       }
       apply(data.run);
       setLoaded(true);
@@ -112,7 +112,7 @@ export function Arena({ embedded = false }: { embedded?: boolean }) {
       await patch({ draft: { problemId, language: language as Language, source } });
       if (pending.current[key] === source) delete pending.current[key];
     }
-    localStorage.setItem(pendingKey(session.id), JSON.stringify(pending.current));
+    setStorageWarning(!persistPending(session.id, pending.current));
     apply(live.current);
   }, [patch, apply]);
   const perform = useCallback((work: () => Promise<void>) => {
@@ -149,7 +149,7 @@ export function Arena({ embedded = false }: { embedded?: boolean }) {
         pool,
         learned: topics.filter((t) => topicEvidence(t, problems, state).learned).map((t) => t.id),
       });
-      pending.current = data.run ? recover(data.run.id) : {};
+      pending.current = data.run ? recoverPending(data.run) : {};
       apply(data.run);
       setNow(Date.now());
       setConfirm(false);
@@ -159,12 +159,19 @@ export function Arena({ embedded = false }: { embedded?: boolean }) {
       setBusy(false);
     }
   }
-  const save = (language: Language, source: string) => {
+  const save = (runId: string, problemId: string, language: Language, source: string) => {
     const active = live.current;
-    if (!active || active.finishedAt || Date.parse(active.endsAt) <= Date.now()) return;
-    const key = active.questionIds[active.current] + ':' + language;
+    if (
+      !active ||
+      active.id !== runId ||
+      active.finishedAt ||
+      Date.parse(active.endsAt) <= Date.now()
+    )
+      return;
+    // A delayed editor event belongs to the document that created it.
+    const key = problemId + ':' + language;
     pending.current[key] = source;
-    localStorage.setItem(pendingKey(active.id), JSON.stringify(pending.current));
+    setStorageWarning(!persistPending(active.id, pending.current));
     apply(active);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => void perform(flush), 350);
@@ -218,6 +225,11 @@ export function Arena({ embedded = false }: { embedded?: boolean }) {
             <Timer size={18} /> {countdown(remaining)}
           </strong>
         </div>
+      )}
+      {storageWarning && run && !run.finishedAt && (
+        <p className="callout" role="status">
+          Local draft recovery is unavailable. Keep this tab open while your changes sync.
+        </p>
       )}
       {error && (
         <div className="callout" role="alert">
@@ -309,7 +321,8 @@ export function Arena({ embedded = false }: { embedded?: boolean }) {
             <section id="history" className="card arena-box">
               <h2>Assessment history</h2>
               <p className="muted small">
-                Open any past mock OA to inspect test counts, question timings, and solution breakdowns.
+                Open any past mock OA to inspect test counts, question timings, and solution
+                breakdowns.
               </p>
               <div className="simple-list">
                 {history.map((h) => (
@@ -338,9 +351,7 @@ export function Arena({ embedded = false }: { embedded?: boolean }) {
             <span className="badge">
               Total active time ·{' '}
               {countdown(
-                Math.round(
-                  run.questionIds.reduce((sum, qid) => sum + (run.seconds[qid] || 0), 0),
-                ),
+                Math.round(run.questionIds.reduce((sum, qid) => sum + (run.seconds[qid] || 0), 0)),
               )}
             </span>
           </div>
@@ -411,7 +422,11 @@ export function Arena({ embedded = false }: { embedded?: boolean }) {
                 </button>
               ))}
             </div>
-            <button className="button button-outline" onClick={() => setConfirm(true)}>
+            <button
+              className="button button-outline"
+              disabled={busy}
+              onClick={() => setConfirm(true)}
+            >
               End assessment
             </button>
           </div>
@@ -430,7 +445,9 @@ export function Arena({ embedded = false }: { embedded?: boolean }) {
               </button>
             </div>
           )}
-          {remaining > 0 && p ? (
+          {busy ? (
+            <p role="status">{confirm ? 'Finishing assessment…' : 'Switching questions…'}</p>
+          ) : remaining > 0 && p ? (
             <BlindWorkspace
               key={run.id + p.id}
               problem={p}
@@ -438,7 +455,7 @@ export function Arena({ embedded = false }: { embedded?: boolean }) {
               assessment={{
                 id: run.id,
                 drafts: run.drafts,
-                save,
+                save: (language, source) => save(run.id, p.id, language, source),
                 refresh: () =>
                   void perform(async () => {
                     await flush();

@@ -36,7 +36,9 @@ export function recommendedLesson(
   );
 }
 export function hasAttempt(problem: Problem, state: LearnerState) {
-  if (state.submissions.some((s) => s.problemId === problem.id)) return true;
+  return state.submissions.some((s) => s.problemId === problem.id) || hasDraft(problem, state);
+}
+function hasDraft(problem: Problem, state: LearnerState) {
   return (['python', 'javascript', 'cpp'] as const).some((lang) => {
     const key = problem.id + ':' + lang;
     return (
@@ -45,6 +47,16 @@ export function hasAttempt(problem: Problem, state: LearnerState) {
       !!state.practiceData?.blindDrafts?.['boss:' + key]
     );
   });
+}
+export function practiceStatus(state: LearnerState) {
+  const submitted = new Set(state.submissions.map((s) => s.problemId));
+  const solved = new Set(
+    state.submissions.filter((s) => s.verdict === 'Accepted').map((s) => s.problemId),
+  );
+  return {
+    solved,
+    attempted: (p: Problem) => submitted.has(p.id) || hasDraft(p, state),
+  };
 }
 export function filterProblems(
   problems: Problem[],
@@ -57,14 +69,13 @@ export function filterProblems(
     readyOnly?: boolean;
   },
   topics: Topic[] = [],
+  progress = practiceStatus(state),
 ) {
-  const solved = new Set(
-    state.submissions.filter((s) => s.verdict === 'Accepted').map((s) => s.problemId),
-  );
+  const { solved, attempted } = progress;
+  const query = filters.query?.trim().toLowerCase();
   return problems.filter(
     (p) =>
-      (!filters.query ||
-        `${p.title} ${p.description}`.toLowerCase().includes(filters.query.toLowerCase())) &&
+      (!query || `${p.title} ${p.description} ${p.id}`.toLowerCase().includes(query)) &&
       (!filters.topic || filters.topic === 'all' || p.topicId === filters.topic) &&
       (!filters.difficulty ||
         filters.difficulty === 'all' ||
@@ -74,7 +85,7 @@ export function filterProblems(
         (filters.status === 'solved'
           ? solved.has(p.id)
           : filters.status === 'attempted'
-            ? hasAttempt(p, state) && !solved.has(p.id)
+            ? attempted(p) && !solved.has(p.id)
             : !solved.has(p.id))) &&
       (!filters.readyOnly ||
         p.prerequisites.every((id) => {

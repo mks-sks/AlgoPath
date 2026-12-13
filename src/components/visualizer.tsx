@@ -49,7 +49,9 @@ function renderDomainStage(kind: VisualizerKind, current: TraceStep) {
                 {row.map((cell, c) => (
                   <td
                     key={c}
-                    className={activeSet.has(`${r}:${c}`) ? 'active' : Number(cell) > 0 ? 'filled' : ''}
+                    className={
+                      activeSet.has(`${r}:${c}`) ? 'active' : Number(cell) > 0 ? 'filled' : ''
+                    }
                   >
                     {cell}
                   </td>
@@ -128,8 +130,7 @@ function renderDomainStage(kind: VisualizerKind, current: TraceStep) {
       return { x: cx + radius * Math.cos(ang), y: cy + radius * Math.sin(ang) };
     });
     const edges =
-      current.edges ??
-      current.values.slice(0, -1).map((_, i) => [i, i + 1] as [number, number]);
+      current.edges ?? current.values.slice(0, -1).map((_, i) => [i, i + 1] as [number, number]);
     return (
       <svg
         className="trace-tree trace-graph-svg"
@@ -138,7 +139,15 @@ function renderDomainStage(kind: VisualizerKind, current: TraceStep) {
         aria-label={`Graph with ${n} nodes`}
       >
         <defs>
-          <marker id="ap-arrow" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <marker
+            id="ap-arrow"
+            viewBox="0 0 10 10"
+            refX="26"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto-start-reverse"
+          >
             <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" opacity="0.55" />
           </marker>
         </defs>
@@ -156,7 +165,12 @@ function renderDomainStage(kind: VisualizerKind, current: TraceStep) {
                 markerEnd={kind !== 'union-find' ? 'url(#ap-arrow)' : undefined}
               />
               {w !== undefined && (
-                <text className="tree-index" x={(p1.x + p2.x) / 2} y={(p1.y + p2.y) / 2 - 4} textAnchor="middle">
+                <text
+                  className="tree-index"
+                  x={(p1.x + p2.x) / 2}
+                  y={(p1.y + p2.y) / 2 - 4}
+                  textAnchor="middle"
+                >
                   {w}
                 </text>
               )}
@@ -169,11 +183,7 @@ function renderDomainStage(kind: VisualizerKind, current: TraceStep) {
             <g
               key={i}
               className={
-                current.active.includes(i)
-                  ? 'active'
-                  : current.visited.includes(i)
-                    ? 'visited'
-                    : ''
+                current.active.includes(i) ? 'active' : current.visited.includes(i) ? 'visited' : ''
               }
             >
               <circle cx={x} cy={y} r={20} />
@@ -498,8 +508,16 @@ export function Visualizer({
       <p className="trace-cost">{meta.complexity}</p>
 
       <details className="trace-code" open>
-        <summary>Follow the algorithm ({lang === 'cpp' ? 'C++17' : lang === 'python' ? 'Python' : 'JavaScript'})</summary>
-        <div className="lang-pill-group" role="group" aria-label="Trace code language" style={{ marginTop: 8 }}>
+        <summary>
+          Follow the algorithm (
+          {lang === 'cpp' ? 'C++17' : lang === 'python' ? 'Python' : 'JavaScript'})
+        </summary>
+        <div
+          className="lang-pill-group"
+          role="group"
+          aria-label="Trace code language"
+          style={{ marginTop: 8 }}
+        >
           {(['cpp', 'python', 'javascript'] as const).map((l) => (
             <button
               key={l}

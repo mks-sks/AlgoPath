@@ -92,12 +92,7 @@ export function SolutionExplanation({ problem }: { problem: Problem }) {
         <div style={{ marginTop: 14 }}>
           <div className="solution-lang-tabs" role="group" aria-label="Reference solution language">
             {(['cpp', 'python', 'javascript'] as const).map((l) => (
-              <button
-                key={l}
-                type="button"
-                aria-pressed={lang === l}
-                onClick={() => setLang(l)}
-              >
+              <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>
                 {l === 'cpp' ? 'C++17' : l === 'python' ? 'Python' : 'JavaScript'}
               </button>
             ))}

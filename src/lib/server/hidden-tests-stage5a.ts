@@ -62,7 +62,10 @@ export const hiddenTestsStage5a: Record<string, TestCase[]> = {
     { input: '{"roots":["cat","bat","rat"],"sentence":"bat"}', output: '"bat"' },
   ],
   'trie-wildcard-search': [
-    { input: '{"words":["hello","world"],"queries":["h.llo","w...d","he..","....."]}', output: '[true,true,false,true]' },
+    {
+      input: '{"words":["hello","world"],"queries":["h.llo","w...d","he..","....."]}',
+      output: '[true,true,false,true]',
+    },
     { input: '{"words":[],"queries":["a","."]}', output: '[false,false]' },
     { input: '{"words":["ab","abc"],"queries":["a.","ab."]}', output: '[true,true]' },
   ],

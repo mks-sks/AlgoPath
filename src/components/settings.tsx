@@ -171,9 +171,9 @@ export function ProfilePage() {
   const { topics, problems, lessons } = useCurriculum();
   const game = rewards(state, new Date(), topics, problems);
   const completedLessons = lessons.filter((l) => state.lessons[l.id]?.completed).length;
-  const [section, setSection] = useState<'account' | 'settings' | 'progress' | 'review' | 'history'>(
-    'account',
-  );
+  const [section, setSection] = useState<
+    'account' | 'settings' | 'progress' | 'review' | 'history'
+  >('account');
   const [name, setName] = useState('');
   const [services, setServices] = useState<{ judge: boolean; ai: boolean; email: boolean } | null>(
     null,
@@ -272,157 +272,157 @@ export function ProfilePage() {
               <p>Keep your account, preferences, progress, notes, and assessments in one place.</p>
             </div>
           </div>
-      {status === 'loading' ? (
-        <p className="muted">Loading your profile…</p>
-      ) : !session ? (
-        <section className="card empty-state">
-          <UserRound size={34} />
-          <h2>Your account is the next connection.</h2>
-          <p>
-            You’re exploring as a guest. Create an account to sync your lessons, notes, and drafts
-            across devices.
-          </p>
-          <div className="button-row">
-            <Link className="button" href="/auth/signup">
-              Create an account
-            </Link>
-            <Link className="button button-outline" href="/auth/signin">
-              Sign in
-            </Link>
-          </div>
-        </section>
-      ) : (
-        <div className="settings-grid">
-          <section className="card settings-card">
-            <div className="button-row" style={{ marginBottom: 28 }}>
-              <span className="avatar" style={{ height: 50, minWidth: 50, fontSize: 20 }}>
-                {name[0]?.toUpperCase() || 'L'}
-              </span>
-              <div>
-                <h2 style={{ marginBottom: 5 }}>{session.user?.name}</h2>
-                <p className="muted small">Your personal learning account</p>
-              </div>
-            </div>
-            <form className="form-stack" onSubmit={save}>
-              <label className="field">
-                Display name
-                <input
-                  value={name}
-                  maxLength={80}
-                  required
-                  onChange={(e) => setName(e.target.value)}
-                  autoComplete="name"
-                />
-              </label>
-              <label className="field">
-                Email address
-                <input
-                  type="email"
-                  value={session.user?.email || ''}
-                  readOnly
-                  autoComplete="email"
-                />
-                <small>Your email identifies your account.</small>
-              </label>
-              <button className="button" disabled={busy} type="submit">
-                {busy ? 'Saving…' : 'Save profile'}
-              </button>
-            </form>
-            {message && (
-              <p role="status" className="form-success" style={{ marginTop: 18 }}>
-                {message}
+          {status === 'loading' ? (
+            <p className="muted">Loading your profile…</p>
+          ) : !session ? (
+            <section className="card empty-state">
+              <UserRound size={34} />
+              <h2>Your account is the next connection.</h2>
+              <p>
+                You’re exploring as a guest. Create an account to sync your lessons, notes, and
+                drafts across devices.
               </p>
-            )}
-            {error && (
-              <p role="alert" className="form-error" style={{ marginTop: 18 }}>
-                {error}
-              </p>
-            )}
-            <div className="divider" />
-            <div className="button-row">
-              <Link className="text-link" href="/auth/forgot">
-                Reset password
-              </Link>
-              <button
-                className="button button-outline button-sm"
-                style={{ marginLeft: 'auto' }}
-                onClick={() => signOut({ callbackUrl: '/' })}
-              >
-                <LogOut size={14} />
-                Sign out
-              </button>
-            </div>
-            {role === 'ADMIN' && (
-              <Link className="button button-secondary" href="/admin" style={{ marginTop: 24 }}>
-                Open curriculum administration
-              </Link>
-            )}
-          </section>
-          <aside className="stack">
-            <section className="card side-card">
-              <Cloud size={24} style={{ color: 'var(--accent)', marginBottom: 15 }} />
-              <h3>Learning snapshot</h3>
-              <div className="setting-line">
-                <span className="small">Level &amp; XP</span>
-                <strong>
-                  Lv {game.level} · {game.xp} XP
-                </strong>
-              </div>
-              <div className="setting-line">
-                <span className="small">Language</span>
-                <strong>
-                  {state.preferences.language === 'cpp'
-                    ? 'C++17'
-                    : state.preferences.language === 'python'
-                      ? 'Python'
-                      : 'JavaScript'}
-                </strong>
-              </div>
-              <div className="setting-line">
-                <span className="small">Progress</span>
-                <strong>
-                  {completedLessons} lessons · {game.solved} solved
-                </strong>
-              </div>
-              <div className="button-row" style={{ marginTop: 14 }}>
-                <Link className="text-link" href="/progress">
-                  View detailed progress
+              <div className="button-row">
+                <Link className="button" href="/auth/signup">
+                  Create an account
                 </Link>
-                <Link className="text-link" href="/arena#history">
-                  Assessment history
+                <Link className="button button-outline" href="/auth/signin">
+                  Sign in
                 </Link>
               </div>
             </section>
-            {services && (
-              <section className="card side-card">
-                <h3>Learning tools</h3>
-                <div className="setting-line">
-                  <strong>Code execution</strong>
-                  <span className={`badge ${services.judge ? 'badge-green' : ''}`}>
-                    {services.judge ? 'Configured' : 'Unavailable'}
+          ) : (
+            <div className="settings-grid">
+              <section className="card settings-card">
+                <div className="button-row" style={{ marginBottom: 28 }}>
+                  <span className="avatar" style={{ height: 50, minWidth: 50, fontSize: 20 }}>
+                    {name[0]?.toUpperCase() || 'L'}
                   </span>
+                  <div>
+                    <h2 style={{ marginBottom: 5 }}>{session.user?.name}</h2>
+                    <p className="muted small">Your personal learning account</p>
+                  </div>
                 </div>
-                <div className="setting-line">
-                  <strong>AI mentor</strong>
-                  <span className={`badge ${services.ai ? 'badge-green' : ''}`}>
-                    {services.ai ? 'Configured' : 'Authored hints'}
-                  </span>
+                <form className="form-stack" onSubmit={save}>
+                  <label className="field">
+                    Display name
+                    <input
+                      value={name}
+                      maxLength={80}
+                      required
+                      onChange={(e) => setName(e.target.value)}
+                      autoComplete="name"
+                    />
+                  </label>
+                  <label className="field">
+                    Email address
+                    <input
+                      type="email"
+                      value={session.user?.email || ''}
+                      readOnly
+                      autoComplete="email"
+                    />
+                    <small>Your email identifies your account.</small>
+                  </label>
+                  <button className="button" disabled={busy} type="submit">
+                    {busy ? 'Saving…' : 'Save profile'}
+                  </button>
+                </form>
+                {message && (
+                  <p role="status" className="form-success" style={{ marginTop: 18 }}>
+                    {message}
+                  </p>
+                )}
+                {error && (
+                  <p role="alert" className="form-error" style={{ marginTop: 18 }}>
+                    {error}
+                  </p>
+                )}
+                <div className="divider" />
+                <div className="button-row">
+                  <Link className="text-link" href="/auth/forgot">
+                    Reset password
+                  </Link>
+                  <button
+                    className="button button-outline button-sm"
+                    style={{ marginLeft: 'auto' }}
+                    onClick={() => signOut({ callbackUrl: '/' })}
+                  >
+                    <LogOut size={14} />
+                    Sign out
+                  </button>
                 </div>
-                <div className="setting-line">
-                  <strong>Password reset</strong>
-                  <span className={`badge ${services.email ? 'badge-green' : ''}`}>
-                    {services.email ? 'Available' : 'Not configured'}
-                  </span>
-                </div>
-                <p style={{ marginTop: 15 }}>
-                  Lessons, visualizers, notes, and authored hints work independently of these
-                  optional services.
-                </p>
+                {role === 'ADMIN' && (
+                  <Link className="button button-secondary" href="/admin" style={{ marginTop: 24 }}>
+                    Open curriculum administration
+                  </Link>
+                )}
               </section>
-            )}
-          </aside>
-        </div>
-      )}
+              <aside className="stack">
+                <section className="card side-card">
+                  <Cloud size={24} style={{ color: 'var(--accent)', marginBottom: 15 }} />
+                  <h3>Learning snapshot</h3>
+                  <div className="setting-line">
+                    <span className="small">Level &amp; XP</span>
+                    <strong>
+                      Lv {game.level} · {game.xp} XP
+                    </strong>
+                  </div>
+                  <div className="setting-line">
+                    <span className="small">Language</span>
+                    <strong>
+                      {state.preferences.language === 'cpp'
+                        ? 'C++17'
+                        : state.preferences.language === 'python'
+                          ? 'Python'
+                          : 'JavaScript'}
+                    </strong>
+                  </div>
+                  <div className="setting-line">
+                    <span className="small">Progress</span>
+                    <strong>
+                      {completedLessons} lessons · {game.solved} solved
+                    </strong>
+                  </div>
+                  <div className="button-row" style={{ marginTop: 14 }}>
+                    <Link className="text-link" href="/progress">
+                      View detailed progress
+                    </Link>
+                    <Link className="text-link" href="/arena#history">
+                      Assessment history
+                    </Link>
+                  </div>
+                </section>
+                {services && (
+                  <section className="card side-card">
+                    <h3>Learning tools</h3>
+                    <div className="setting-line">
+                      <strong>Code execution</strong>
+                      <span className={`badge ${services.judge ? 'badge-green' : ''}`}>
+                        {services.judge ? 'Configured' : 'Unavailable'}
+                      </span>
+                    </div>
+                    <div className="setting-line">
+                      <strong>AI mentor</strong>
+                      <span className={`badge ${services.ai ? 'badge-green' : ''}`}>
+                        {services.ai ? 'Configured' : 'Authored hints'}
+                      </span>
+                    </div>
+                    <div className="setting-line">
+                      <strong>Password reset</strong>
+                      <span className={`badge ${services.email ? 'badge-green' : ''}`}>
+                        {services.email ? 'Available' : 'Not configured'}
+                      </span>
+                    </div>
+                    <p style={{ marginTop: 15 }}>
+                      Lessons, visualizers, notes, and authored hints work independently of these
+                      optional services.
+                    </p>
+                  </section>
+                )}
+              </aside>
+            </div>
+          )}
         </>
       )}
     </>

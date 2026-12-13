@@ -26,7 +26,7 @@ const schema = z.object({
 export async function POST(request: Request) {
   try {
     sameOrigin(request);
-    rateLimit(`register:${requestKey(request)}`, 6, 15 * 60000);
+    await rateLimit(`register:${requestKey(request)}`, 6, 15 * 60000);
     const input = schema.parse(await readJson(request, 10000));
     const exists = await db.user.findUnique({
       where: { email: input.email },

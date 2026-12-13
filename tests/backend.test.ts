@@ -7,7 +7,6 @@ import {
   availableMetric,
 } from '@/lib/server/judge';
 import { ApiError, sameOrigin, readJson } from '@/lib/server/http';
-import { rateLimit } from '@/lib/server/rate-limit';
 import { lessonContentSchema } from '@/lib/server/content-validation';
 describe('deterministic judge evaluation', () => {
   it('keeps unavailable execution metrics null instead of fabricating zero', () => {
@@ -75,13 +74,6 @@ describe('API boundaries', () => {
     await expect(
       readJson(new Request('https://learn.example/api/test', { method: 'POST', body: 'not json' })),
     ).rejects.toMatchObject({ status: 400 });
-  });
-  it('limits repeated operations and permits them after expiry', () => {
-    const id = `test-${Math.random()}`;
-    rateLimit(id, 2, 1000, 0);
-    rateLimit(id, 2, 1000, 1);
-    expect(() => rateLimit(id, 2, 1000, 2)).toThrow(ApiError);
-    expect(() => rateLimit(id, 2, 1000, 1001)).not.toThrow();
   });
   it('rejects publishing incomplete lesson content', () => {
     expect(

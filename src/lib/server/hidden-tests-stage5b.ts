@@ -24,15 +24,25 @@ export const hiddenTestsStage5b: Record<string, TestCase[]> = {
   'boss-graph-word-ladder': [
     { input: '{"beginWord":"a","endWord":"c","wordList":["a","b","c"]}', output: '2' },
     { input: '{"beginWord":"hot","endWord":"dog","wordList":["hot","dog"]}', output: '0' },
-    { input: '{"beginWord":"red","endWord":"tax","wordList":["ted","tex","red","tax","tad","den","rex","pee"]}', output: '4' },
+    {
+      input:
+        '{"beginWord":"red","endWord":"tax","wordList":["ted","tex","red","tax","tad","den","rex","pee"]}',
+      output: '4',
+    },
   ],
   'sp-bellman-k-stops': [
-    { input: '{"n":3,"flights":[[0,1,100],[1,2,100],[0,2,500]],"src":0,"dst":2,"k":1}', output: '200' },
+    {
+      input: '{"n":3,"flights":[[0,1,100],[1,2,100],[0,2,500]],"src":0,"dst":2,"k":1}',
+      output: '200',
+    },
     { input: '{"n":2,"flights":[],"src":0,"dst":1,"k":0}', output: '-1' },
     { input: '{"n":3,"flights":[[0,1,1],[1,2,1]],"src":1,"dst":1,"k":0}', output: '0' },
   ],
   'sp-floyd-threshold': [
-    { input: '{"n":5,"edges":[[0,1,2],[0,4,8],[1,2,3],[1,4,2],[2,3,1],[3,4,1]],"threshold":2}', output: '0' },
+    {
+      input: '{"n":5,"edges":[[0,1,2],[0,4,8],[1,2,3],[1,4,2],[2,3,1],[3,4,1]],"threshold":2}',
+      output: '0',
+    },
     { input: '{"n":1,"edges":[],"threshold":1}', output: '0' },
     { input: '{"n":3,"edges":[[0,1,1],[1,2,1]],"threshold":1}', output: '2' },
   ],
@@ -43,7 +53,11 @@ export const hiddenTestsStage5b: Record<string, TestCase[]> = {
   ],
   'boss-sp-count-shortest-ways': [
     { input: '{"n":1,"roads":[]}', output: '1' },
-    { input: '{"n":7,"roads":[[0,6,7],[0,1,2],[1,2,3],[1,3,3],[6,3,3],[3,5,1],[6,5,1],[2,5,1],[0,4,5],[4,6,2]]}', output: '4' },
+    {
+      input:
+        '{"n":7,"roads":[[0,6,7],[0,1,2],[1,2,3],[1,3,3],[6,3,3],[3,5,1],[6,5,1],[2,5,1],[0,4,5],[4,6,2]]}',
+      output: '4',
+    },
     { input: '{"n":2,"roads":[[1,0,1000000000]]}', output: '1' },
   ],
   'uf-redundant-edge': [

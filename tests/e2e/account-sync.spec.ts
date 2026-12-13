@@ -1,3 +1,4 @@
+import { localJudgeEnabled } from '../local-judge';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import { test, expect, type Page, type Route } from '@playwright/test';
@@ -253,7 +254,7 @@ test('real authentication imports guest work, isolates sign-out, and recovers un
     );
   });
 
-  if (process.env.JUDGE0_URL === 'http://127.0.0.1:55440') {
+  if (localJudgeEnabled()) {
     await test.step('complete a guided exercise using real code execution', async () => {
       await page.goto('/lab/fill');
       const editor = page.getByRole('textbox', { name: 'python solution code' });
@@ -269,6 +270,17 @@ test('real authentication imports guest work, isolates sign-out, and recovers un
       await page.goto('/practice/round-bonus');
       await page.getByRole('tab', { name: /Submissions/ }).click();
       await expect(page.getByRole('tabpanel').getByText('Accepted', { exact: true })).toBeVisible();
+      const original = await editor.innerText();
+      await editor.click();
+      await editor.press('ControlOrMeta+a');
+      await page.keyboard.insertText('# New draft after submission');
+      await page.getByRole('button', { name: 'View code', exact: true }).first().click();
+      const submitted = page.getByRole('region', { name: 'Submitted code' });
+      await expect(submitted.locator('code')).toHaveText(original.trim());
+      await expect(editor).toContainText('# New draft after submission');
+      page.once('dialog', (dialog) => dialog.dismiss());
+      await submitted.getByRole('button', { name: 'Load into editor' }).click();
+      await expect(editor).toContainText('# New draft after submission');
     });
   }
 

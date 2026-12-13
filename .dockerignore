@@ -9,3 +9,6 @@ test-results/
 coverage/
 *.tsbuildinfo
 __pycache__/
+
+**/node_modules/
+**/__pycache__/

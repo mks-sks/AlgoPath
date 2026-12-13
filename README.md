@@ -15,7 +15,7 @@ A streamlined, full-stack Data Structures & Algorithms learning platform built w
 - **Real-World Connect (`/connect`)**: **16 interactive production system simulations** (LRU cache, GPS routing, rate limiting, trie autocomplete, segment-tree dashboards, dependency traversal, and more) showing internals, code, complexity, and trade-offs.
 - **Shuffle & Mock OA (`/shuffle`)**: Instant blind random practice (`Global`, `Smart`, `Weak Topic`, and `Unsolved` pools) alongside server-timed multi-question Mock OA assessments with draft recovery, grading, and assessment history.
 - **Unified Profile (`/profile`)**: Account security, language/track preferences, progression & achievement metrics, spaced-repetition revision & notes, assessment history, and bookmarked problems.
-- **Isolated Code Execution**: Runs C++17 (`clang++`/`g++`, language ID `54`), CPython 3.11 WASI (`71`), and QuickJS WASI (`63`) via the included sandboxed local/Docker judge ([scripts/local_judge](scripts/local_judge)) or any Judge0 CE-compatible endpoint.
+- **Isolated Code Execution**: Runs C++17 (YoWASP Clang and Wasmtime, language ID `54`), CPython 3.11 WASI (`71`), and QuickJS WASI (`63`) via the included sandboxed local/Docker judge ([scripts/local_judge](scripts/local_judge)) or any Judge0 CE-compatible endpoint.
 
 ---
 
@@ -35,7 +35,7 @@ src/
     harness.ts / server/ Auto-harness wrapping, Auth.js guards, Prisma DB access, Judge0/WASI adapter, hidden tests
 scripts/
   setup-local.mjs       Local PostgreSQL cluster bootstrap on 127.0.0.1:55439
-  local_judge/          Isolated C++17 + WebAssembly Python/QuickJS HTTP judge (127.0.0.1:55440 or container)
+  local_judge/          WebAssembly C++17, Python and QuickJS HTTP judge (127.0.0.1:55440 or container)
 prisma/
   schema.prisma         PostgreSQL schema (users, curriculum, test cases, drafts, submissions, assessments, reviews)
   migrations/           Versioned SQL migrations
@@ -48,7 +48,7 @@ Dockerfile.judge        Standalone Linux container for deploying the C++17/Pytho
 
 ## Run Locally
 
-Install Node.js `22.12+` (or `24 LTS`), PostgreSQL `16+` tools (`brew install postgresql@16` on macOS), Python `3.12+`, and a C++17 compiler (`clang++` or `g++`).
+Install Node.js `22.12+` (or `24 LTS`), PostgreSQL `16+` tools (`brew install postgresql@16` on macOS), and Python `3.12+`. The judge setup installs its own pinned WebAssembly compiler.
 
 ```sh
 export PATH="$(brew --prefix postgresql@16)/bin:$PATH"
@@ -84,7 +84,7 @@ AlgoPath consists of three runtime pieces: the **Next.js App**, **PostgreSQL**, 
 
 ### 2. Code Execution Judge (Railway / Render / Fly.io via `Dockerfile.judge`)
 
-Vercel Serverless Functions cannot run `clang++` or sandboxed binaries directly, so host the judge container separately:
+Host the judge container separately. Its build runs C++17, Python and JavaScript programs as the unprivileged service user. A failed smoke test stops the image build.
 
 1. Create a new **Railway** or **Render** service from your GitHub repo using **`Dockerfile.judge`** as the Dockerfile path.
 2. Set environment variables on the Judge service:
@@ -106,6 +106,8 @@ Vercel Serverless Functions cannot run `clang++` or sandboxed binaries directly,
    - Optional: `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` for AI mentor; `EMAIL_API_KEY`, `EMAIL_FROM` for Resend password-reset emails.
 3. Deploy from Vercel.
 
+Run `npm run check:deploy` with production variables injected or stored in the ignored `.env.production.local` file. Add `-- --require-email --require-ai` to check both optional services. Keep the judge on a single replica until its in-memory job queue is replaced with shared storage.
+
 Full operational and security guidance lives in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ---
@@ -113,12 +115,14 @@ Full operational and security guidance lives in [docs/DEPLOYMENT.md](docs/DEPLOY
 ## Verification
 
 ```sh
+npm run format:check
 npm run lint
 npm run typecheck
 npm test
-npm run test:integration
-npm run test:e2e
 npm run build
+# Start the migrated test database, judge and production server first.
+npm run test:integration
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 npm run test:e2e
 ```
 
 > Keep `.env`, `.env.*` (except `.env.example`), and `.data/` out of Git. They are blocked by `.gitignore`.

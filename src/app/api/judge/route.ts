@@ -26,12 +26,12 @@ export async function POST(request: Request) {
       typeof body === 'object' &&
       'practiceSession' in body &&
       body.practiceSession === true;
-    if (practice) rateLimit('blind-practice:' + requestKey(request), 40);
+    if (practice) await rateLimit('blind-practice:' + requestKey(request), 40);
     const arenaId = body && typeof body === 'object' && 'assessmentId' in body && body.assessmentId;
     const user =
       (arenaId ? await arenaOwner() : practice ? await arenaOwner(true) : null) ||
       (await requireUser());
-    rateLimit(`judge-submit:${user.id}`, 30);
+    await rateLimit(`judge-submit:${user.id}`, 30);
     const result = await createSubmission(user.id, schema.parse(body));
     return NextResponse.json(result, { status: 202 });
   } catch (error) {
@@ -43,9 +43,12 @@ export async function GET(request: Request) {
     const user =
       (new URL(request.url).searchParams.has('arena') && (await arenaOwner())) ||
       (await requireUser());
-    rateLimit(`judge-poll:${user.id}`, 300);
+    await rateLimit(`judge-poll:${user.id}`, 300);
     const id = z.string().min(1).max(100).parse(new URL(request.url).searchParams.get('id'));
-    return NextResponse.json(await pollSubmission(user.id, id));
+    const includeCode = new URL(request.url).searchParams.get('code') === '1';
+    return NextResponse.json(await pollSubmission(user.id, id, includeCode), {
+      headers: { 'Cache-Control': 'private, no-store' },
+    });
   } catch (error) {
     return errorResponse(error);
   }

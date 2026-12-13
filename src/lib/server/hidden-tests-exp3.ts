@@ -23,7 +23,11 @@ export const hiddenTestsExp3: Record<string, TestCase[]> = {
   ],
   'trie-map-sum-pairs': [
     { input: '{"ops":[["sum","x"]]}', output: '[0]' },
-    { input: '{"ops":[["insert","bat",3],["insert","ball",5],["sum","ba"],["insert","bat",1],["sum","ba"]]}', output: '[8,6]' },
+    {
+      input:
+        '{"ops":[["insert","bat",3],["insert","ball",5],["sum","ba"],["insert","bat",1],["sum","ba"]]}',
+      output: '[8,6]',
+    },
     { input: '{"ops":[["insert","a",1],["insert","ab",2],["sum","a"]]}', output: '[3]' },
   ],
   'graph-num-provinces': [
@@ -129,7 +133,11 @@ export const hiddenTestsExp3: Record<string, TestCase[]> = {
   'greedy-erase-overlap-intervals': [
     { input: '{"intervals":[]}', output: '0' },
     { input: '{"intervals":[[1,2],[2,3]]}', output: '0' },
-    { input: '{"intervals":[[-52,31],[-73,-26],[82,97],[-65,-11],[-62,-49],[95,99],[58,95],[-31,49],[66,98],[-63,2],[30,47],[-40,-26]]}', output: '7' },
+    {
+      input:
+        '{"intervals":[[-52,31],[-73,-26],[82,97],[-65,-11],[-62,-49],[95,99],[58,95],[-31,49],[66,98],[-63,2],[30,47],[-40,-26]]}',
+      output: '7',
+    },
   ],
   'sw-binary-subarrays-sum': [
     { input: '{"nums":[],"goal":0}', output: '0' },
@@ -222,7 +230,11 @@ export const hiddenTestsExp3: Record<string, TestCase[]> = {
     { input: '{"nums":[1,4,4,2,3]}', output: '4' },
   ],
   'trie-search-suggestions': [
-    { input: '{"products":["bags","baggage","banner","box","cloths"],"searchWord":"bags"}', output: '[["baggage","bags","banner"],["baggage","bags","banner"],["baggage","bags"],["bags"]]' },
+    {
+      input: '{"products":["bags","baggage","banner","box","cloths"],"searchWord":"bags"}',
+      output:
+        '[["baggage","bags","banner"],["baggage","bags","banner"],["baggage","bags"],["bags"]]',
+    },
     { input: '{"products":[],"searchWord":"a"}', output: '[[]]' },
     { input: '{"products":["a","b"],"searchWord":""}', output: '[]' },
   ],
@@ -247,13 +259,24 @@ export const hiddenTestsExp3: Record<string, TestCase[]> = {
     { input: '{"s":"abcd","k":1}', output: 'false' },
   ],
   'interview-median-stream-sliding': [
-    { input: '{"ops":[["push",3],["push",1],["min"],["push",2],["min"],["pop"],["min"],["pop"],["min"]]}', output: '[1,1,1,3]' },
+    {
+      input:
+        '{"ops":[["push",3],["push",1],["min"],["push",2],["min"],["pop"],["min"],["pop"],["min"]]}',
+      output: '[1,1,1,3]',
+    },
     { input: '{"ops":[["push",-5]]}', output: '[]' },
     { input: '{"ops":[["push",10],["push",10],["pop"],["min"]]}', output: '[10]' },
   ],
   'interview-lfu-simulation': [
-    { input: '{"cap":1,"ops":[["put",2,1],["get",2],["put",3,2],["get",2],["get",3]]}', output: '[1,-1,2]' },
-    { input: '{"cap":2,"ops":[["put",1,1],["put",2,2],["put",1,10],["get",1],["put",3,3],["get",2]]}', output: '[10,-1]' },
+    {
+      input: '{"cap":1,"ops":[["put",2,1],["get",2],["put",3,2],["get",2],["get",3]]}',
+      output: '[1,-1,2]',
+    },
+    {
+      input:
+        '{"cap":2,"ops":[["put",1,1],["put",2,2],["put",1,10],["get",1],["put",3,3],["get",2]]}',
+      output: '[10,-1]',
+    },
     { input: '{"cap":2,"ops":[["get",5]]}', output: '[-1]' },
   ],
   'oa-stdio-interval-overlap-max': [

@@ -166,7 +166,10 @@ export function buildFunctionStarter(
   return `/**\n${jsDoc}\n */\nfunction ${sig.method}(${params}) {\n  // ${comment}\n}\n`;
 }
 
-export function buildStdioStarter(language: Language, comment = 'Read from stdin and write to stdout.'): string {
+export function buildStdioStarter(
+  language: Language,
+  comment = 'Read from stdin and write to stdout.',
+): string {
   if (language === 'cpp') {
     return `#include <iostream>\nusing namespace std;\n\nint main() {\n    // ${comment}\n    return 0;\n}\n`;
   }

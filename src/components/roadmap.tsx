@@ -56,7 +56,11 @@ export function Roadmap() {
   const game = rewards(state, new Date(), topics, problems);
   const clearedCount = all.filter((t) => {
     const ev = progress(t);
-    return ev.placed || ev.skipped || (t.lessonIds.length > 0 && ev.completeLessons >= t.lessonIds.length);
+    return (
+      ev.placed ||
+      ev.skipped ||
+      (t.lessonIds.length > 0 && ev.completeLessons >= t.lessonIds.length)
+    );
   }).length;
   const overallPercent = all.length ? Math.round((clearedCount / all.length) * 100) : 0;
 
@@ -119,9 +123,9 @@ export function Roadmap() {
               const stageBoss = stageLast ? progress(stageLast).boss : undefined;
               const stageBossSolved = Boolean(
                 stageBoss &&
-                  state.submissions.some(
-                    (s) => s.problemId === stageBoss.id && s.verdict === 'Accepted',
-                  ),
+                state.submissions.some(
+                  (s) => s.problemId === stageBoss.id && s.verdict === 'Accepted',
+                ),
               );
 
               return (
@@ -146,7 +150,8 @@ export function Roadmap() {
                       const ev = progress(topic);
                       const isDone =
                         ev.placed ||
-                        (topic.lessonIds.length > 0 && ev.completeLessons >= topic.lessonIds.length);
+                        (topic.lessonIds.length > 0 &&
+                          ev.completeLessons >= topic.lessonIds.length);
                       const isCurrent = current?.id === topic.id;
                       const isExpanded = Boolean(expanded[topic.id]);
                       const topicLessons = topic.lessonIds.flatMap((lid) =>
@@ -161,7 +166,11 @@ export function Roadmap() {
                             : isCurrent
                               ? 'Current'
                               : 'Not started';
-                      const actionLabel = isDone ? 'Review' : ev.completeLessons > 0 || isCurrent ? 'Continue' : 'Open';
+                      const actionLabel = isDone
+                        ? 'Review'
+                        : ev.completeLessons > 0 || isCurrent
+                          ? 'Continue'
+                          : 'Open';
 
                       return (
                         <li
@@ -169,9 +178,7 @@ export function Roadmap() {
                           className={`topic-row ${isDone || ev.skipped ? 'is-done' : isCurrent ? 'is-current' : 'is-upcoming'}`}
                         >
                           <div className="topic-connector" aria-hidden="true">
-                            <span className="topic-node">
-                              {isDone ? <Check size={13} /> : num}
-                            </span>
+                            <span className="topic-node">{isDone ? <Check size={13} /> : num}</span>
                           </div>
 
                           <div className="topic-row-card">
@@ -212,7 +219,9 @@ export function Roadmap() {
                                 <Link
                                   href={`/learn/${topic.id}`}
                                   className={
-                                    isCurrent ? 'button button-sm' : 'button button-outline button-sm'
+                                    isCurrent
+                                      ? 'button button-sm'
+                                      : 'button button-outline button-sm'
                                   }
                                 >
                                   {actionLabel}
@@ -230,11 +239,7 @@ export function Roadmap() {
                                         href={lessonHref(lesson)}
                                         className={lDone ? 'done' : ''}
                                       >
-                                        {lDone ? (
-                                          <Check size={12} />
-                                        ) : (
-                                          <ChevronRight size={12} />
-                                        )}
+                                        {lDone ? <Check size={12} /> : <ChevronRight size={12} />}
                                         <span>{lesson.title}</span>
                                       </Link>
                                     </li>

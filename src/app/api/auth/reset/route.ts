@@ -1,3 +1,4 @@
+import { emailConfigured } from '@/lib/server/services';
 import { NextResponse } from 'next/server';
 import { createHash, randomBytes } from 'node:crypto';
 import { hash } from 'bcryptjs';
@@ -9,7 +10,7 @@ const digest = (token: string) => createHash('sha256').update(token).digest('hex
 export async function POST(request: Request) {
   try {
     sameOrigin(request);
-    rateLimit(`reset:${requestKey(request)}`, 5, 15 * 60000);
+    await rateLimit(`reset:${requestKey(request)}`, 5, 15 * 60000);
     const { email } = z
       .object({
         email: z
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
           .transform((value) => value.toLowerCase()),
       })
       .parse(await readJson(request, 10000));
-    if (!process.env.EMAIL_API_KEY || !process.env.EMAIL_FROM)
+    if (!emailConfigured())
       throw new ApiError(
         503,
         'EMAIL_UNAVAILABLE',
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
           expiresAt: new Date(Date.now() + 30 * 60000),
         },
       });
-      const link = new URL('/auth/reset', process.env.APP_URL || new URL(request.url).origin);
+      const link = new URL('/auth/reset', process.env.APP_URL);
       link.searchParams.set('token', token);
       const response = await fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   try {
     sameOrigin(request);
-    rateLimit(`reset-complete:${requestKey(request)}`, 10, 15 * 60000);
+    await rateLimit(`reset-complete:${requestKey(request)}`, 10, 15 * 60000);
     const input = z
       .object({
         token: z.string().regex(/^[a-f0-9]{64}$/),

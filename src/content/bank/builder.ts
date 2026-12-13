@@ -1,8 +1,4 @@
-import {
-  blindStarterFor,
-  buildFunctionStarter,
-  buildStdioStarter,
-} from '@/lib/code-templates';
+import { blindStarterFor, buildFunctionStarter, buildStdioStarter } from '@/lib/code-templates';
 import type { Language, Problem, ProblemSignature, TestCase } from '@/lib/types';
 
 export interface FnSpec {

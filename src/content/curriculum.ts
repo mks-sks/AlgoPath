@@ -384,19 +384,25 @@ export const glossary: Record<string, string> = {
   lower_bound: 'Binary search returning the first position with value >= target.',
   upper_bound: 'Binary search returning the first position with value > target.',
   matrix: 'A 2D grid indexed by row and column coordinates.',
-  'monotonic stack': 'A stack keeping elements sorted by popping entries violated by a new arrival.',
-  'monotonic queue': 'A double-ended queue keeping window candidates in sorted order in O(1) amortized time.',
+  'monotonic stack':
+    'A stack keeping elements sorted by popping entries violated by a new arrival.',
+  'monotonic queue':
+    'A double-ended queue keeping window candidates in sorted order in O(1) amortized time.',
   bitmask: 'An integer whose binary bits represent subset membership or boolean flags.',
   bipartite: 'A graph whose vertices split into two sets with every edge crossing between sets.',
-  'topological sort': 'A linear ordering of a DAG where every directed edge u -> v places u before v.',
-  'Bellman-Ford': 'Single-source shortest-path algorithm relaxing all edges V-1 times, handling negative weights.',
+  'topological sort':
+    'A linear ordering of a DAG where every directed edge u -> v places u before v.',
+  'Bellman-Ford':
+    'Single-source shortest-path algorithm relaxing all edges V-1 times, handling negative weights.',
   'Floyd-Warshall': 'All-pairs shortest-path DP iteratively allowing each intermediate vertex k.',
   memoization: 'Caching results of recursive subproblem calls so each state is computed once.',
   tabulation: 'Filling an iterative DP table bottom-up from base cases to larger states.',
   knapsack: 'DP optimization choosing subsets subject to a capacity limit.',
   'spanning tree': 'A connected acyclic subgraph touching every vertex with minimum total weight.',
-  'union-find': 'Disjoint-set data structure supporting near-O(1) union and connected-component queries.',
-  greedy: 'Making the locally optimal choice at each step when the problem exhibits greedy-choice structure.',
+  'union-find':
+    'Disjoint-set data structure supporting near-O(1) union and connected-component queries.',
+  greedy:
+    'Making the locally optimal choice at each step when the problem exhibits greedy-choice structure.',
   'strongly connected component':
     'A maximal subgraph in a directed graph where every vertex can reach every other vertex.',
   'Eulerian path': 'A trail visiting every edge in a graph exactly once.',

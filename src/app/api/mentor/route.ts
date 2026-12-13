@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   try {
     sameOrigin(request);
     const user = (await auth())?.user;
-    rateLimit(`mentor:${user?.id ?? requestKey(request)}`, 12);
+    await rateLimit(`mentor:${user?.id ?? requestKey(request)}`, 12);
     const input = schema.parse(await readJson(request, 30000));
     const result = await requestMentor(input, !!user);
     if (user && input.mode.toLowerCase().includes('hint'))

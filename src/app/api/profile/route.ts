@@ -1,3 +1,4 @@
+import { emailConfigured, mentorConfigured } from '@/lib/server/services';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireUser } from '@/lib/server/authorization';
@@ -10,8 +11,8 @@ export async function GET() {
       user,
       services: {
         judge: !!process.env.JUDGE0_URL,
-        ai: !!(process.env.AI_API_KEY && process.env.AI_MODEL),
-        email: !!process.env.EMAIL_API_KEY,
+        ai: mentorConfigured(),
+        email: emailConfigured(),
       },
     });
   } catch (error) {

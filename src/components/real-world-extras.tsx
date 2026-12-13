@@ -28,11 +28,7 @@ export function LruCacheDemo() {
       <div className="demo-controls">
         <label className="small">
           Capacity
-          <select
-            className="field"
-            value={cap}
-            onChange={(e) => resetCap(Number(e.target.value))}
-          >
+          <select className="field" value={cap} onChange={(e) => resetCap(Number(e.target.value))}>
             {[2, 3, 4, 5].map((c) => (
               <option key={c} value={c}>
                 {c} slots
@@ -288,11 +284,7 @@ export function RangeDashboardDemo() {
       <div className="demo-controls">
         <label className="small">
           Left index L
-          <select
-            className="field"
-            value={safeL}
-            onChange={(e) => setQl(Number(e.target.value))}
-          >
+          <select className="field" value={safeL} onChange={(e) => setQl(Number(e.target.value))}>
             {traffic.map((_, i) => (
               <option key={i} value={i}>
                 M{i}
@@ -302,11 +294,7 @@ export function RangeDashboardDemo() {
         </label>
         <label className="small">
           Right index R
-          <select
-            className="field"
-            value={safeR}
-            onChange={(e) => setQr(Number(e.target.value))}
-          >
+          <select className="field" value={safeR} onChange={(e) => setQr(Number(e.target.value))}>
             {traffic.map((_, i) => (
               <option key={i} value={i}>
                 M{i}
@@ -344,10 +332,7 @@ export function RangeDashboardDemo() {
 
       <div className="demo-chips" style={{ marginBottom: 10 }}>
         {traffic.map((val, i) => (
-          <span
-            key={i}
-            className={`badge ${i >= safeL && i <= safeR ? 'badge-green' : ''}`}
-          >
+          <span key={i} className={`badge ${i >= safeL && i <= safeR ? 'badge-green' : ''}`}>
             M{i}: {val} req/s
           </span>
         ))}
@@ -426,7 +411,8 @@ export function FileTraversalDemo() {
         </p>
       ) : (
         <p className="small muted">
-          Acyclic dependency graph. Valid build order: <strong>{analysis.buildOrder.join(' → ')}</strong>
+          Acyclic dependency graph. Valid build order:{' '}
+          <strong>{analysis.buildOrder.join(' → ')}</strong>
         </p>
       )}
     </div>
@@ -463,7 +449,7 @@ const appProblemLinkMap: Record<string, { id: string; label: string }> = {
 export function ConnectPracticeCallout({ applicationId }: { applicationId: string }) {
   const link = appProblemLinkMap[applicationId];
   return (
-    <div className="button-row" style={{ marginTop: 18 }}>
+    <div className="button-row demo-actions" style={{ marginTop: 18 }}>
       <Link href={`/projects/${applicationId}`} className="button button-secondary">
         Build it yourself
       </Link>

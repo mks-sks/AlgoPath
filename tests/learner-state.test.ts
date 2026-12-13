@@ -187,3 +187,27 @@ describe('durable account snapshots and conflict resolution', () => {
     });
   });
 });
+
+it('restores per-problem language choices and merges separate workspaces', () => {
+  const base = emptyState();
+  const local = restoreState(
+    JSON.stringify({
+      ...base,
+      drafts: { 'sum-to-n:cpp': 'return n*(n+1)/2;' },
+      practiceData: { draftLanguages: { 'practice:sum-to-n': 'cpp' } },
+    }),
+  );
+  const remote = restoreState(
+    JSON.stringify({
+      ...base,
+      practiceData: { draftLanguages: { 'shuffle:sum-to-n': 'javascript' } },
+    }),
+  );
+  const { state } = mergeLearnerStates(base, local, remote);
+  expect(state.practiceData?.draftLanguages).toEqual({
+    'practice:sum-to-n': 'cpp',
+    'shuffle:sum-to-n': 'javascript',
+  });
+  expect(state.drafts['sum-to-n:cpp']).toBe('return n*(n+1)/2;');
+  expect(state.preferences.language).toBe('python');
+});

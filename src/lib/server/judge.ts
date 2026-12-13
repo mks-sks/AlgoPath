@@ -251,7 +251,7 @@ export async function createSubmission(
   }
   return { submissionId: submission.id, status: 'queued', passed: 0, total: tests.length };
 }
-export async function pollSubmission(userId: string, id: string) {
+export async function pollSubmission(userId: string, id: string, includeCode = false) {
   let submission = await db.submission.findFirst({
     where: { id, userId },
     include: {
@@ -336,6 +336,7 @@ export async function pollSubmission(userId: string, id: string) {
   if (!submission) throw new ApiError(404, 'NOT_FOUND', 'Submission not found.');
   return {
     submissionId: submission.id,
+    ...(includeCode ? { source: submission.source, language: submission.language } : {}),
     status: submission.status,
     independent: submission.independent,
     verdict: submission.verdict,

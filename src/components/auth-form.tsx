@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { BookOpen, Eye, Code2, Globe2, LoaderCircle } from 'lucide-react';
 import { Logo } from './logo';
-export function AuthForm({ mode }: { mode: string }) {
+export function AuthForm({ mode, resetAvailable }: { mode: string; resetAvailable: boolean }) {
   const signup = mode === 'signup',
     forgot = mode === 'forgot',
     reset = mode === 'reset';
@@ -112,91 +112,95 @@ export function AuthForm({ mode }: { mode: string }) {
             {signup
               ? 'Create an account to keep your learning, drafts, and discoveries together.'
               : forgot
-                ? 'Enter your email to request a password reset link.'
+                ? resetAvailable
+                  ? 'Enter your email to request a password reset link.'
+                  : 'Password reset email is unavailable. Contact the site administrator for help.'
                 : reset
                   ? 'Choose a new password for your account.'
                   : 'Pick up your path, right where you left it.'}
           </p>
-          <form className="form-stack" onSubmit={submit}>
-            {signup && (
-              <label className="field">
-                Your name
-                <input
-                  name="name"
-                  autoComplete="name"
-                  required
-                  maxLength={80}
-                  placeholder="What should we call you?"
-                />
-              </label>
-            )}
-            {!reset && (
-              <label className="field">
-                Email address
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  maxLength={254}
-                  placeholder="you@example.com"
-                />
-              </label>
-            )}
-            {!forgot && (
-              <label className="field">
-                {reset ? 'New password' : 'Password'}
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete={signup || reset ? 'new-password' : 'current-password'}
-                  minLength={signup || reset ? 12 : 1}
-                  maxLength={72}
-                  required
-                  placeholder={signup || reset ? 'At least 12 characters' : 'Enter your password'}
-                />
-                {(signup || reset) && (
-                  <small>Use at least 12 characters. A memorable passphrase works well.</small>
-                )}
-              </label>
-            )}
-            {!signup && !forgot && !reset && (
-              <div className="auth-extra">
-                <Link href="/auth/forgot">Forgot password?</Link>
-              </div>
-            )}
-            {error && (
-              <p role="alert" className="form-error">
-                {error}
-              </p>
-            )}
-            {success && (
-              <p role="status" className="form-success">
-                {success}
-              </p>
-            )}
-            {(!reset || !success) && (
-              <button
-                className="button"
-                type="submit"
-                disabled={busy || (reset && !query.get('token'))}
-              >
-                {busy && <LoaderCircle size={16} />}{' '}
-                {busy
-                  ? 'One moment…'
-                  : signup
-                    ? 'Create my account'
-                    : forgot
-                      ? 'Send reset link'
-                      : reset
-                        ? 'Update password'
-                        : 'Sign in'}
-              </button>
-            )}
-            {reset && !query.get('token') && (
-              <p className="form-error">Open the reset link from your email to continue.</p>
-            )}
-          </form>
+          {(!forgot || resetAvailable) && (
+            <form className="form-stack" onSubmit={submit}>
+              {signup && (
+                <label className="field">
+                  Your name
+                  <input
+                    name="name"
+                    autoComplete="name"
+                    required
+                    maxLength={80}
+                    placeholder="What should we call you?"
+                  />
+                </label>
+              )}
+              {!reset && (
+                <label className="field">
+                  Email address
+                  <input
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    maxLength={254}
+                    placeholder="you@example.com"
+                  />
+                </label>
+              )}
+              {!forgot && (
+                <label className="field">
+                  {reset ? 'New password' : 'Password'}
+                  <input
+                    name="password"
+                    type="password"
+                    autoComplete={signup || reset ? 'new-password' : 'current-password'}
+                    minLength={signup || reset ? 12 : 1}
+                    maxLength={72}
+                    required
+                    placeholder={signup || reset ? 'At least 12 characters' : 'Enter your password'}
+                  />
+                  {(signup || reset) && (
+                    <small>Use at least 12 characters. A memorable passphrase works well.</small>
+                  )}
+                </label>
+              )}
+              {!signup && !forgot && !reset && (
+                <div className="auth-extra">
+                  <Link href="/auth/forgot">Forgot password?</Link>
+                </div>
+              )}
+              {error && (
+                <p role="alert" className="form-error">
+                  {error}
+                </p>
+              )}
+              {success && (
+                <p role="status" className="form-success">
+                  {success}
+                </p>
+              )}
+              {(!reset || !success) && (
+                <button
+                  className="button"
+                  type="submit"
+                  disabled={busy || (reset && !query.get('token'))}
+                >
+                  {busy && <LoaderCircle size={16} />}{' '}
+                  {busy
+                    ? 'One moment…'
+                    : signup
+                      ? 'Create my account'
+                      : forgot
+                        ? 'Send reset link'
+                        : reset
+                          ? 'Update password'
+                          : 'Sign in'}
+                </button>
+              )}
+              {reset && !query.get('token') && (
+                <p className="form-error">Open the reset link from your email to continue.</p>
+              )}
+            </form>
+          )}
           <p className="auth-form-footer">
             {signup ? (
               <>

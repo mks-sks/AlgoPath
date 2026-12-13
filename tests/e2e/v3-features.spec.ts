@@ -1,3 +1,4 @@
+import { localJudgeEnabled } from '../local-judge';
 import { expect, test } from '@playwright/test';
 import { PrismaClient } from '@prisma/client';
 import { problems } from '../../src/content/curriculum';
@@ -29,7 +30,10 @@ test.describe('AlgoPath simplified experience & C++17 support', () => {
     }
 
     // Subtopics collapsed by default until expanded
-    const expandBtn = page.getByRole('button', { name: 'Programming Basics subtopics', exact: true });
+    const expandBtn = page.getByRole('button', {
+      name: 'Programming Basics subtopics',
+      exact: true,
+    });
     await expect(expandBtn).toHaveAttribute('aria-expanded', 'false');
     await expandBtn.click();
     await expect(expandBtn).toHaveAttribute('aria-expanded', 'true');
@@ -73,16 +77,15 @@ test.describe('AlgoPath simplified experience & C++17 support', () => {
     await page.getByRole('button', { name: 'Progress & achievements' }).click();
     await expect(page.getByRole('heading', { name: 'Achievements' })).toBeVisible();
     await page.getByRole('button', { name: 'Revision & notes' }).click();
-    await expect(page.getByRole('heading', { name: 'A little recall goes a long way.' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'A little recall goes a long way.' }),
+    ).toBeVisible();
   });
 
   test('executes C++17 solutions against the local judge and supports custom test inputs', async ({
     page,
   }) => {
-    test.skip(
-      process.env.JUDGE0_URL !== 'http://127.0.0.1:55440',
-      'Requires running local C++17 judge',
-    );
+    test.skip(!localJudgeEnabled(), 'Requires running local C++17 judge');
 
     await page.goto('/settings');
     await page.getByLabel('Preferred programming language').selectOption('cpp');
@@ -114,7 +117,10 @@ test.describe('AlgoPath simplified experience & C++17 support', () => {
     await expect(page.getByText(/Boss challenge verified/)).toBeVisible();
     if (submissionId) {
       const db = new PrismaClient();
-      const sub = await db.submission.findUnique({ where: { id: submissionId }, select: { userId: true } });
+      const sub = await db.submission.findUnique({
+        where: { id: submissionId },
+        select: { userId: true },
+      });
       if (sub) await db.user.deleteMany({ where: { id: sub.userId, role: 'ARENA_GUEST' } });
       await db.$disconnect();
     }
@@ -139,7 +145,13 @@ test.describe('AlgoPath simplified experience & C++17 support', () => {
     await expect(page.getByRole('link', { name: /Solve related problem/ })).toBeVisible();
 
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const route of ['/learn', '/visualizer', '/connect/lru-cache', '/practice/budget-pair', '/shuffle']) {
+    for (const route of [
+      '/learn',
+      '/visualizer',
+      '/connect/lru-cache',
+      '/practice/budget-pair',
+      '/shuffle',
+    ]) {
       await page.goto(route);
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth))

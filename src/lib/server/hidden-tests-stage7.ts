@@ -3,8 +3,16 @@ import type { TestCase } from '@/lib/types';
 export const hiddenTestsStage7: Record<string, TestCase[]> = {
   'design-lru-sim': [
     { input: '{"cap":2,"ops":[["get",1],["put",1,10],["put",1,20],["get",1]]}', output: '[-1,20]' },
-    { input: '{"cap":2,"ops":[["put",2,1],["put",1,1],["put",2,3],["put",4,1],["get",1],["get",2]]}', output: '[-1,3]' },
-    { input: '{"cap":3,"ops":[["put",1,1],["put",2,2],["put",3,3],["get",2],["put",4,4],["get",1],["get",3]]}', output: '[2,-1,3]' },
+    {
+      input:
+        '{"cap":2,"ops":[["put",2,1],["put",1,1],["put",2,3],["put",4,1],["get",1],["get",2]]}',
+      output: '[-1,3]',
+    },
+    {
+      input:
+        '{"cap":3,"ops":[["put",1,1],["put",2,2],["put",3,3],["get",2],["put",4,4],["get",1],["get",3]]}',
+      output: '[2,-1,3]',
+    },
   ],
   'pattern-min-rooms': [
     { input: '{"intervals":[]}', output: '0' },
@@ -18,7 +26,10 @@ export const hiddenTestsStage7: Record<string, TestCase[]> = {
   ],
   'pattern-word-break-dict': [
     { input: '{"s":"applepenapple","wordDict":["apple","pen"]}', output: 'true' },
-    { input: '{"s":"aaaaaaaaaaaaaaaaaaaaaab","wordDict":["a","aa","aaa","aaaa"]}', output: 'false' },
+    {
+      input: '{"s":"aaaaaaaaaaaaaaaaaaaaaab","wordDict":["a","aa","aaa","aaaa"]}',
+      output: 'false',
+    },
     { input: '{"s":"a","wordDict":[]}', output: 'false' },
   ],
   'boss-interview-max-profit-jobs': [

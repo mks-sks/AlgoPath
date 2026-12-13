@@ -44,7 +44,10 @@ export const hiddenTestsStage2a: Record<string, TestCase[]> = {
   ],
   'matrix-rotate-clockwise': [
     { input: '{"matrix":[[9]]}', output: '[[9]]' },
-    { input: '{"matrix":[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]]}', output: '[[13,9,5,1],[14,10,6,2],[15,11,7,3],[16,12,8,4]]' },
+    {
+      input: '{"matrix":[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]]}',
+      output: '[[13,9,5,1],[14,10,6,2],[15,11,7,3],[16,12,8,4]]',
+    },
     { input: '{"matrix":[[0,1],[0,1]]}', output: '[[0,0],[1,1]]' },
   ],
   'matrix-transpose-rect': [
@@ -65,7 +68,10 @@ export const hiddenTestsStage2a: Record<string, TestCase[]> = {
   'matrix-spiral-order': [
     { input: '{"matrix":[[7]]}', output: '[7]' },
     { input: '{"matrix":[[1],[2],[3]]}', output: '[1,2,3]' },
-    { input: '{"matrix":[[1,2,3,4],[5,6,7,8],[9,10,11,12]]}', output: '[1,2,3,4,8,12,11,10,9,5,6,7]' },
+    {
+      input: '{"matrix":[[1,2,3,4],[5,6,7,8],[9,10,11,12]]}',
+      output: '[1,2,3,4,8,12,11,10,9,5,6,7]',
+    },
   ],
   'boss-matrix-diagonal-zigzag': [
     { input: '{"mat":[[5]]}', output: '[5]' },

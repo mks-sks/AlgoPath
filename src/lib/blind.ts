@@ -6,8 +6,7 @@ export const blankTemplate: Record<Language, string> = {
     'import json\nimport sys\n\ndef solve(data):\n    # Write your solution here.\n    return None\n\ndata = json.loads(sys.stdin.read())\nprint(json.dumps(solve(data)))\n',
   javascript:
     'function solve(data) {\n  // Write your solution here.\n  return null;\n}\n\nconst fs = require("fs");\nconst data = JSON.parse(fs.readFileSync(0, "utf8"));\nconsole.log(JSON.stringify(solve(data)));\n',
-  cpp:
-    '#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your solution here.\n    return 0;\n}\n',
+  cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your solution here.\n    return 0;\n}\n',
 };
 
 export function blindStarter(problem: Problem, language: Language): string {

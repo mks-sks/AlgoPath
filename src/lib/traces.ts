@@ -187,7 +187,8 @@ export function buildTrace(kind: VisualizerKind, input: number[], target = 12): 
       variables: { ...variables },
       line,
       operations: ops,
-      pointers: extra.pointers ?? (Object.keys(inferredPointers).length ? inferredPointers : undefined),
+      pointers:
+        extra.pointers ?? (Object.keys(inferredPointers).length ? inferredPointers : undefined),
       ...extra,
     });
   };
@@ -585,33 +586,91 @@ export function buildTrace(kind: VisualizerKind, input: number[], target = 12): 
     step('Start Selection Sort: pick minimum from remaining unsorted suffix.', [0], { i: 0 }, 0);
     for (let i = 0; i < a.length - 1; i++) {
       let minI = i;
-      step(`Assume index ${i} (${a[i]}) is minimum for position ${i}.`, [i], { i, minI }, 1, Array.from({ length: i }, (_, k) => k));
+      step(
+        `Assume index ${i} (${a[i]}) is minimum for position ${i}.`,
+        [i],
+        { i, minI },
+        1,
+        Array.from({ length: i }, (_, k) => k),
+      );
       for (let j = i + 1; j < a.length; j++) {
         const better = a[j] < a[minI];
         if (better) minI = j;
-        step(`Compare ${a[j]} with current min ${a[minI]}.`, [j, minI], { i, j, minI }, 3, Array.from({ length: i }, (_, k) => k));
+        step(
+          `Compare ${a[j]} with current min ${a[minI]}.`,
+          [j, minI],
+          { i, j, minI },
+          3,
+          Array.from({ length: i }, (_, k) => k),
+        );
       }
       if (minI !== i) [a[i], a[minI]] = [a[minI], a[i]];
-      step(`Swap smallest item ${a[i]} into sorted slot ${i}.`, [i, minI], { i, minI, placed: a[i] }, 4, Array.from({ length: i + 1 }, (_, k) => k));
+      step(
+        `Swap smallest item ${a[i]} into sorted slot ${i}.`,
+        [i, minI],
+        { i, minI, placed: a[i] },
+        4,
+        Array.from({ length: i + 1 }, (_, k) => k),
+      );
     }
-    step('Selection sort complete.', [], { sorted: a.length }, 4, a.map((_, k) => k));
+    step(
+      'Selection sort complete.',
+      [],
+      { sorted: a.length },
+      4,
+      a.map((_, k) => k),
+    );
   } else if (kind === 'insertion-sort') {
-    step('Index 0 is trivially sorted; expand sorted prefix rightward.', [0], { sortedPrefix: 1 }, 0, [0]);
+    step(
+      'Index 0 is trivially sorted; expand sorted prefix rightward.',
+      [0],
+      { sortedPrefix: 1 },
+      0,
+      [0],
+    );
     for (let i = 1; i < a.length; i++) {
       const key = a[i];
       let j = i - 1;
-      step(`Insert key = ${key} from index ${i} into sorted left prefix.`, [i], { i, key, j }, 1, Array.from({ length: i }, (_, k) => k));
+      step(
+        `Insert key = ${key} from index ${i} into sorted left prefix.`,
+        [i],
+        { i, key, j },
+        1,
+        Array.from({ length: i }, (_, k) => k),
+      );
       while (j >= 0 && a[j] > key) {
         a[j + 1] = a[j];
         j--;
-        step(`Shift larger value ${a[j + 2]} right to make space for ${key}.`, [j + 1, j + 2], { key, j }, 3);
+        step(
+          `Shift larger value ${a[j + 2]} right to make space for ${key}.`,
+          [j + 1, j + 2],
+          { key, j },
+          3,
+        );
       }
       a[j + 1] = key;
-      step(`Place key = ${key} at sorted position ${j + 1}.`, [j + 1], { key, placedAt: j + 1 }, 4, Array.from({ length: i + 1 }, (_, k) => k));
+      step(
+        `Place key = ${key} at sorted position ${j + 1}.`,
+        [j + 1],
+        { key, placedAt: j + 1 },
+        4,
+        Array.from({ length: i + 1 }, (_, k) => k),
+      );
     }
-    step('Insertion sort complete.', [], { sorted: a.length }, 4, a.map((_, k) => k));
+    step(
+      'Insertion sort complete.',
+      [],
+      { sorted: a.length },
+      4,
+      a.map((_, k) => k),
+    );
   } else if (kind === 'merge-sort') {
-    step('Divide and conquer array recursively into single-element halves.', [], { length: a.length }, 0);
+    step(
+      'Divide and conquer array recursively into single-element halves.',
+      [],
+      { length: a.length },
+      0,
+    );
     const ms = (l: number, r: number) => {
       if (l >= r) {
         step(`Base single element at index ${l}.`, [l], { l, r }, 1);
@@ -622,32 +681,60 @@ export function buildTrace(kind: VisualizerKind, input: number[], target = 12): 
       ms(l, mid);
       ms(mid + 1, r);
       const merged: number[] = [];
-      let i = l, j = mid + 1;
+      let i = l,
+        j = mid + 1;
       while (i <= mid && j <= r) merged.push(a[i] <= a[j] ? a[i++] : a[j++]);
       while (i <= mid) merged.push(a[i++]);
       while (j <= r) merged.push(a[j++]);
       for (let k = 0; k < merged.length; k++) a[l + k] = merged[k];
-      step(`Merged sorted halves [${l}..${mid}] & [${mid + 1}..${r}].`, Array.from({ length: r - l + 1 }, (_, k) => l + k), { l, mid, r }, 4, Array.from({ length: r - l + 1 }, (_, k) => l + k), a, { aux: [{ label: 'Merged Buffer', items: merged }] });
+      step(
+        `Merged sorted halves [${l}..${mid}] & [${mid + 1}..${r}].`,
+        Array.from({ length: r - l + 1 }, (_, k) => l + k),
+        { l, mid, r },
+        4,
+        Array.from({ length: r - l + 1 }, (_, k) => l + k),
+        a,
+        { aux: [{ label: 'Merged Buffer', items: merged }] },
+      );
     };
     ms(0, a.length - 1);
-    step('Merge sort complete.', [], { length: a.length }, 4, a.map((_, k) => k));
+    step(
+      'Merge sort complete.',
+      [],
+      { length: a.length },
+      4,
+      a.map((_, k) => k),
+    );
   } else if (kind === 'quick-sort') {
     step('Start Lomuto Quick Sort around rightmost pivot.', [], { length: a.length }, 0);
     const qs = (lo: number, hi: number) => {
       if (lo >= hi) {
-        if (lo === hi) step(`Single element at ${lo} is trivially positioned.`, [lo], { lo, hi }, 1, [lo]);
+        if (lo === hi)
+          step(`Single element at ${lo} is trivially positioned.`, [lo], { lo, hi }, 1, [lo]);
         return;
       }
       const pivot = a[hi];
       let i = lo;
-      step(`Choose pivot = ${pivot} at index ${hi}.`, [hi], { lo, hi, pivot, i }, 2, [], a, { pointers: { lo, hi, i, pivot: hi } });
+      step(`Choose pivot = ${pivot} at index ${hi}.`, [hi], { lo, hi, pivot, i }, 2, [], a, {
+        pointers: { lo, hi, i, pivot: hi },
+      });
       for (let j = lo; j < hi; j++) {
         if (a[j] <= pivot) {
           [a[i], a[j]] = [a[j], a[i]];
           i++;
-          step(`${a[i - 1]} <= pivot (${pivot}): swap into left partition.`, [i - 1, j, hi], { lo, hi, pivot, i, j }, 3);
+          step(
+            `${a[i - 1]} <= pivot (${pivot}): swap into left partition.`,
+            [i - 1, j, hi],
+            { lo, hi, pivot, i, j },
+            3,
+          );
         } else {
-          step(`${a[j]} > pivot (${pivot}): keep on right partition.`, [j, hi], { lo, hi, pivot, i, j }, 3);
+          step(
+            `${a[j]} > pivot (${pivot}): keep on right partition.`,
+            [j, hi],
+            { lo, hi, pivot, i, j },
+            3,
+          );
         }
       }
       [a[i], a[hi]] = [a[hi], a[i]];
@@ -656,25 +743,64 @@ export function buildTrace(kind: VisualizerKind, input: number[], target = 12): 
       qs(i + 1, hi);
     };
     qs(0, a.length - 1);
-    step('Quick sort complete.', [], { length: a.length }, 4, a.map((_, k) => k));
+    step(
+      'Quick sort complete.',
+      [],
+      { length: a.length },
+      4,
+      a.map((_, k) => k),
+    );
   } else if (kind === 'monotonic-stack') {
     const nge = Array<number>(a.length).fill(-1);
     const st: number[] = [];
-    step('Initialize empty monotonic decreasing index stack and NGE = [-1...].', [], { stack: '[]' }, 0, [], a, {
-      aux: [{ label: 'Stack (values)', items: [] }, { label: 'Next Greater', items: nge }],
-    });
+    step(
+      'Initialize empty monotonic decreasing index stack and NGE = [-1...].',
+      [],
+      { stack: '[]' },
+      0,
+      [],
+      a,
+      {
+        aux: [
+          { label: 'Stack (values)', items: [] },
+          { label: 'Next Greater', items: nge },
+        ],
+      },
+    );
     for (let i = 0; i < a.length; i++) {
       while (st.length && a[st[st.length - 1]] < a[i]) {
         const idx = st.pop()!;
         nge[idx] = a[i];
-        step(`${a[i]} > ${a[idx]}: resolve Next Greater[${idx}] = ${a[i]} and pop.`, [idx, i], { i, resolved: idx, val: a[i] }, 3, [], a, {
-          aux: [{ label: 'Stack (values)', items: st.map((k) => a[k]) }, { label: 'Next Greater', items: [...nge] }],
-        });
+        step(
+          `${a[i]} > ${a[idx]}: resolve Next Greater[${idx}] = ${a[i]} and pop.`,
+          [idx, i],
+          { i, resolved: idx, val: a[i] },
+          3,
+          [],
+          a,
+          {
+            aux: [
+              { label: 'Stack (values)', items: st.map((k) => a[k]) },
+              { label: 'Next Greater', items: [...nge] },
+            ],
+          },
+        );
       }
       st.push(i);
-      step(`Push index ${i} (${a[i]}) onto decreasing stack.`, [i], { i, stackSize: st.length }, 4, [], a, {
-        aux: [{ label: 'Stack (values)', items: st.map((k) => a[k]) }, { label: 'Next Greater', items: [...nge] }],
-      });
+      step(
+        `Push index ${i} (${a[i]}) onto decreasing stack.`,
+        [i],
+        { i, stackSize: st.length },
+        4,
+        [],
+        a,
+        {
+          aux: [
+            { label: 'Stack (values)', items: st.map((k) => a[k]) },
+            { label: 'Next Greater', items: [...nge] },
+          ],
+        },
+      );
     }
   } else if (kind === 'topological-sort') {
     const nodes = Math.max(4, Math.min(6, a.length + 1));
@@ -684,84 +810,178 @@ export function buildTrace(kind: VisualizerKind, input: number[], target = 12): 
     if (nodes >= 4) edges.push([0, 2]);
     const indeg = Array<number>(nodes).fill(0);
     const adj: number[][] = Array.from({ length: nodes }, () => []);
-    for (const [u, v] of edges) { adj[u].push(v); indeg[v]++; }
+    for (const [u, v] of edges) {
+      adj[u].push(v);
+      indeg[v]++;
+    }
     const q = vals.filter((u) => indeg[u] === 0);
     const order: number[] = [];
-    step('Count incoming prerequisites (indegree) and enqueue zero-indegree nodes.', q, { queue: q.join(',') }, 0, [], vals, {
-      edges,
-      aux: [{ label: 'Queue', items: [...q] }, { label: 'Order', items: [] }],
-    });
+    step(
+      'Count incoming prerequisites (indegree) and enqueue zero-indegree nodes.',
+      q,
+      { queue: q.join(',') },
+      0,
+      [],
+      vals,
+      {
+        edges,
+        aux: [
+          { label: 'Queue', items: [...q] },
+          { label: 'Order', items: [] },
+        ],
+      },
+    );
     while (q.length) {
       const u = q.shift()!;
       order.push(u);
-      step(`Emit node ${u} with zero remaining prerequisites.`, [u], { u, order: order.join(' -> ') }, 2, [...order], vals, {
-        edges,
-        aux: [{ label: 'Queue', items: [...q] }, { label: 'Order', items: [...order] }],
-      });
+      step(
+        `Emit node ${u} with zero remaining prerequisites.`,
+        [u],
+        { u, order: order.join(' -> ') },
+        2,
+        [...order],
+        vals,
+        {
+          edges,
+          aux: [
+            { label: 'Queue', items: [...q] },
+            { label: 'Order', items: [...order] },
+          ],
+        },
+      );
       for (const v of adj[u]) {
         indeg[v]--;
         if (indeg[v] === 0) q.push(v);
-        step(`Decrement indegree[${v}] to ${indeg[v]}.`, [u, v], { u, v, indegV: indeg[v] }, 4, [...order], vals, {
-          edges,
-          aux: [{ label: 'Queue', items: [...q] }, { label: 'Order', items: [...order] }],
-        });
+        step(
+          `Decrement indegree[${v}] to ${indeg[v]}.`,
+          [u, v],
+          { u, v, indegV: indeg[v] },
+          4,
+          [...order],
+          vals,
+          {
+            edges,
+            aux: [
+              { label: 'Queue', items: [...q] },
+              { label: 'Order', items: [...order] },
+            ],
+          },
+        );
       }
     }
   } else if (kind === 'knapsack-dp') {
-    const weights = a.slice(0, Math.min(4, a.length)).map((v) => Math.max(1, (Math.abs(v) % 4) + 1));
+    const weights = a
+      .slice(0, Math.min(4, a.length))
+      .map((v) => Math.max(1, (Math.abs(v) % 4) + 1));
     const vals = a.slice(0, weights.length).map((v) => Math.max(2, Math.abs(v) % 12));
     const cap = 5;
     const rows = weights.length + 1;
     const grid: number[][] = Array.from({ length: rows }, () => Array<number>(cap + 1).fill(0));
-    step('Initialize 0/1 Knapsack DP table (rows = items, cols = capacity 0..5).', [], { items: weights.length, cap }, 0, [], weights, {
-      grid: grid.map((r) => [...r]),
-      gridActive: [[0, 0]],
-      aux: [{ label: 'Weights', items: weights }, { label: 'Values', items: vals }],
-    });
+    step(
+      'Initialize 0/1 Knapsack DP table (rows = items, cols = capacity 0..5).',
+      [],
+      { items: weights.length, cap },
+      0,
+      [],
+      weights,
+      {
+        grid: grid.map((r) => [...r]),
+        gridActive: [[0, 0]],
+        aux: [
+          { label: 'Weights', items: weights },
+          { label: 'Values', items: vals },
+        ],
+      },
+    );
     for (let i = 1; i < rows; i++) {
-      const wt = weights[i - 1], val = vals[i - 1];
+      const wt = weights[i - 1],
+        val = vals[i - 1];
       for (let w = 0; w <= cap; w++) {
         grid[i][w] = grid[i - 1][w];
         if (wt <= w) grid[i][w] = Math.max(grid[i][w], grid[i - 1][w - wt] + val);
       }
-      step(`Item ${i} (weight=${wt}, val=${val}): fill row ${i}. Best at cap=${cap} is ${grid[i][cap]}.`, [i - 1], { item: i, wt, val, best: grid[i][cap] }, 4, [], weights, {
-        grid: grid.map((r) => [...r]),
-        gridActive: [[i, cap]],
-        aux: [{ label: 'Weights', items: weights }, { label: 'Values', items: vals }],
-      });
+      step(
+        `Item ${i} (weight=${wt}, val=${val}): fill row ${i}. Best at cap=${cap} is ${grid[i][cap]}.`,
+        [i - 1],
+        { item: i, wt, val, best: grid[i][cap] },
+        4,
+        [],
+        weights,
+        {
+          grid: grid.map((r) => [...r]),
+          gridActive: [[i, cap]],
+          aux: [
+            { label: 'Weights', items: weights },
+            { label: 'Values', items: vals },
+          ],
+        },
+      );
     }
   } else if (kind === 'edit-distance-dp') {
     const s = 'cat';
     const t = 'cut';
-    const m = s.length, n = t.length;
+    const m = s.length,
+      n = t.length;
     const grid: number[][] = Array.from({ length: m + 1 }, () => Array<number>(n + 1).fill(0));
     for (let i = 0; i <= m; i++) grid[i][0] = i;
     for (let j = 0; j <= n; j++) grid[0][j] = j;
-    step('Initialize base prefix conversion costs vs empty string.', [], { source: s, target: t }, 0, [], a, {
-      grid: grid.map((r) => [...r]),
-      gridActive: [[0, 0]],
-    });
+    step(
+      'Initialize base prefix conversion costs vs empty string.',
+      [],
+      { source: s, target: t },
+      0,
+      [],
+      a,
+      {
+        grid: grid.map((r) => [...r]),
+        gridActive: [[0, 0]],
+      },
+    );
     for (let i = 1; i <= m; i++) {
       for (let j = 1; j <= n; j++) {
         if (s[i - 1] === t[j - 1]) {
           grid[i][j] = grid[i - 1][j - 1];
-          step(`Match '${s[i - 1]}' == '${t[j - 1]}': copy diagonal dp[${i - 1}][${j - 1}] = ${grid[i][j]}.`, [], { i, j, cell: grid[i][j] }, 2, [], a, {
-            grid: grid.map((r) => [...r]),
-            gridActive: [[i, j]],
-          });
+          step(
+            `Match '${s[i - 1]}' == '${t[j - 1]}': copy diagonal dp[${i - 1}][${j - 1}] = ${grid[i][j]}.`,
+            [],
+            { i, j, cell: grid[i][j] },
+            2,
+            [],
+            a,
+            {
+              grid: grid.map((r) => [...r]),
+              gridActive: [[i, j]],
+            },
+          );
         } else {
           grid[i][j] = 1 + Math.min(grid[i - 1][j], grid[i][j - 1], grid[i - 1][j - 1]);
-          step(`Mismatch '${s[i - 1]}' vs '${t[j - 1]}': 1 + min(up,left,diag) = ${grid[i][j]}.`, [], { i, j, cell: grid[i][j] }, 3, [], a, {
-            grid: grid.map((r) => [...r]),
-            gridActive: [[i, j]],
-          });
+          step(
+            `Mismatch '${s[i - 1]}' vs '${t[j - 1]}': 1 + min(up,left,diag) = ${grid[i][j]}.`,
+            [],
+            { i, j, cell: grid[i][j] },
+            3,
+            [],
+            a,
+            {
+              grid: grid.map((r) => [...r]),
+              gridActive: [[i, j]],
+            },
+          );
         }
       }
     }
-    step(`Edit distance between "${s}" and "${t}" is ${grid[m][n]}.`, [], { distance: grid[m][n] }, 4, [], a, {
-      grid: grid.map((r) => [...r]),
-      gridActive: [[m, n]],
-    });
+    step(
+      `Edit distance between "${s}" and "${t}" is ${grid[m][n]}.`,
+      [],
+      { distance: grid[m][n] },
+      4,
+      [],
+      a,
+      {
+        grid: grid.map((r) => [...r]),
+        gridActive: [[m, n]],
+      },
+    );
   } else {
     const size = Math.max(2, a.length);
     const dp = Array<number>(size).fill(0);

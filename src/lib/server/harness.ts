@@ -23,6 +23,12 @@ struct Val {
     }
 };
 
+// WASI libc++ does not require exception support. Reject malformed input
+// without throwing across the learner's program.
+[[noreturn]] inline const Val& invalid(const char* message) {
+    std::cerr << message << std::endl;
+    std::exit(1);
+}
 struct Parser {
     const std::string& src;
     size_t pos = 0;
@@ -32,7 +38,7 @@ struct Parser {
     bool eof() { skip(); return pos >= src.size(); }
     Val parse() {
         skip();
-        if (pos >= src.size()) throw std::runtime_error("Unexpected end of input");
+        if (pos >= src.size()) _ap::invalid("Unexpected end of input");
         char c = src[pos];
         if (c == 'n') { pos += 4; return Val{}; }
         if (c == 't') { pos += 4; Val v; v.kind = Val::Bool; v.b = true; return v; }
@@ -73,7 +79,7 @@ struct Parser {
                 out.push_back(c);
             }
         }
-        throw std::runtime_error("Unterminated string");
+        _ap::invalid("Unterminated string");
     }
     Val parseNum() {
         size_t start = pos;
@@ -90,12 +96,16 @@ struct Parser {
             while (pos < src.size() && std::isdigit(static_cast<unsigned char>(src[pos]))) pos++;
         }
         std::string tok = src.substr(start, pos - start);
-        if (tok.empty()) throw std::runtime_error("Expected number");
+        if (tok.empty()) _ap::invalid("Expected number");
         Val v;
         v.kind = Val::Num;
         if (!fp) {
-            try { v.i = std::stoll(tok); v.is_int = true; v.d = static_cast<double>(v.i); }
-            catch (...) { v.d = std::stod(tok); v.i = static_cast<long long>(v.d); }
+            errno = 0;
+            char* end = nullptr;
+            v.i = std::strtoll(tok.c_str(), &end, 10);
+            if (errno == ERANGE || end != tok.c_str() + tok.size()) invalid("Invalid integer");
+            v.is_int = true;
+            v.d = static_cast<double>(v.i);
         } else {
             v.d = std::stod(tok);
             v.i = static_cast<long long>(v.d);
@@ -112,9 +122,9 @@ struct Parser {
             skip();
             if (pos < src.size() && src[pos] == ',') { pos++; continue; }
             if (pos < src.size() && src[pos] == ']') { pos++; return v; }
-            throw std::runtime_error("Malformed array");
+            _ap::invalid("Malformed array");
         }
-        throw std::runtime_error("Unterminated array");
+        _ap::invalid("Unterminated array");
     }
     Val parseObj() {
         pos++;
@@ -125,15 +135,15 @@ struct Parser {
             skip();
             std::string key = parseStr();
             skip();
-            if (pos >= src.size() || src[pos] != ':') throw std::runtime_error("Expected ':'");
+            if (pos >= src.size() || src[pos] != ':') _ap::invalid("Expected ':'");
             pos++;
             v.o.push_back({key, parse()});
             skip();
             if (pos < src.size() && src[pos] == ',') { pos++; continue; }
             if (pos < src.size() && src[pos] == '}') { pos++; return v; }
-            throw std::runtime_error("Malformed object");
+            _ap::invalid("Malformed object");
         }
-        throw std::runtime_error("Unterminated object");
+        _ap::invalid("Unterminated object");
     }
 };
 
@@ -422,6 +432,8 @@ function wrapCppFunction(sig: ProblemSignature, userSource: string): string {
     '#include <array>',
     '#include <bitset>',
     '#include <cctype>',
+    '#include <cerrno>',
+    '#include <cstdlib>',
     '#include <climits>',
     '#include <cmath>',
     '#include <cstdint>',
@@ -456,8 +468,7 @@ function wrapCppFunction(sig: ProblemSignature, userSource: string): string {
 
   const paramLoads = sig.params
     .map((p, idx) => {
-      const fetchExpr =
-        `(_raw_is_obj ? (_root.get("${p.name}") ? *_root.get("${p.name}") : (_pos_vals.size() > ${idx} ? _pos_vals[${idx}] : throw std::runtime_error("Missing parameter ${p.name}"))) : (_pos_vals.size() > ${idx} ? _pos_vals[${idx}] : throw std::runtime_error("Missing parameter ${idx}")))`;
+      const fetchExpr = `(_raw_is_obj ? (_root.get("${p.name}") ? *_root.get("${p.name}") : (_pos_vals.size() > ${idx} ? _pos_vals[${idx}] : _ap::invalid("Missing parameter ${p.name}"))) : (_pos_vals.size() > ${idx} ? _pos_vals[${idx}] : _ap::invalid("Missing parameter ${idx}")))`;
       return `    ${cppDeclType(p.type)} _arg_${idx} = ${cppConv(p.type)}(${fetchExpr});`;
     })
     .join('\n');
@@ -766,8 +777,10 @@ export function wrapSubmissionSource(
     problem.signature &&
     !isStandaloneProgram(language, source, problem.signature.method)
   ) {
-    if (language === 'cpp') return { source: wrapCppFunction(problem.signature, source), comparison: 'json' };
-    if (language === 'python') return { source: wrapPythonFunction(problem.signature, source), comparison: 'json' };
+    if (language === 'cpp')
+      return { source: wrapCppFunction(problem.signature, source), comparison: 'json' };
+    if (language === 'python')
+      return { source: wrapPythonFunction(problem.signature, source), comparison: 'json' };
     return { source: wrapJsFunction(problem.signature, source), comparison: 'json' };
   }
   return { source, comparison: 'json' };

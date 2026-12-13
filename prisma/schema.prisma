@@ -333,3 +333,10 @@ model Assessment {
   submissions Submission[]
   @@index([userId,startedAt])
 }
+
+model RateLimit {
+  key       String   @id
+  hits      Int
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([expiresAt])
+}

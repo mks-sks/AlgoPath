@@ -121,7 +121,16 @@ const CPP_TYPES = new Set([
   'Solution',
 ]);
 
-const CPP_ATOMS = new Set(['true', 'false', 'nullptr', 'NULL', 'INT_MAX', 'INT_MIN', 'LLONG_MAX', 'LLONG_MIN']);
+const CPP_ATOMS = new Set([
+  'true',
+  'false',
+  'nullptr',
+  'NULL',
+  'INT_MAX',
+  'INT_MIN',
+  'LLONG_MAX',
+  'LLONG_MIN',
+]);
 
 const CPP_BUILTINS = new Set([
   'std',
@@ -238,7 +247,10 @@ export const cppLanguage = StreamLanguage.define<CppState>({
       state.inString = ch;
       return 'string';
     }
-    if (stream.match(/0x[0-9a-fA-F]+[uUlL]*/i) || stream.match(/\d+(\.\d+)?([eE][+-]?\d+)?[uUlLfF]*/)) {
+    if (
+      stream.match(/0x[0-9a-fA-F]+[uUlL]*/i) ||
+      stream.match(/\d+(\.\d+)?([eE][+-]?\d+)?[uUlLfF]*/)
+    ) {
       return 'number';
     }
     if (stream.match(/[a-zA-Z_]\w*/)) {

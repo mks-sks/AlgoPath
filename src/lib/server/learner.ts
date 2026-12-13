@@ -16,6 +16,7 @@ export const preferencesSchema = z.object({
 });
 export const learnerSchema = z
   .object({
+    draftMode: z.literal('merge').optional(),
     preferences: preferencesSchema,
     practiceData: practiceDataSchema.optional(),
     lessons: z.record(
@@ -140,11 +141,7 @@ export async function getLearner(
   state.hints = Object.fromEntries(hints.map((row) => [row.contextId, row._max.level ?? 0]));
   return state;
 }
-export async function saveLearner(
-  userId: string,
-  input: unknown,
-  expectedRevision?: number,
-): Promise<LearnerState> {
+export async function writeLearner(userId: string, input: unknown, expectedRevision?: number) {
   const state = learnerSchema.parse(input);
   const revision =
     expectedRevision ??
@@ -170,6 +167,16 @@ export async function saveLearner(
           'REVISION_CONFLICT',
           'Your progress changed in another tab or device. Merge the latest changes and retry.',
         );
+      if (state.draftMode === 'merge' && state.practiceData) {
+        const previous = await tx.learningPreferences.findUnique({
+          where: { userId },
+          select: { practiceData: true },
+        });
+        const saved = practiceDataSchema.parse(previous?.practiceData ?? {}).blindDrafts;
+        if (saved || Object.keys(state.practiceData.blindDrafts ?? {}).length)
+          state.practiceData.blindDrafts = { ...saved, ...state.practiceData.blindDrafts };
+        else delete state.practiceData.blindDrafts;
+      }
       await tx.learningPreferences.upsert({
         where: { userId },
         create: {
@@ -198,16 +205,27 @@ export async function saveLearner(
           update: data,
         });
       }
-      for (const [key, source] of Object.entries(state.drafts)) {
-        const [problemId, language] = key.split(':');
-        if (!problemIds.has(problemId) || !['python', 'javascript', 'cpp'].includes(language))
-          continue;
-        await tx.codeDraft.upsert({
-          where: { userId_problemId_language: { userId, problemId, language } },
-          create: { userId, problemId, language, source },
-          update: { source },
-        });
-      }
+      const drafts = Object.entries(state.drafts).flatMap(([key, source]) => {
+        const [problemId, language, extra] = key.split(':');
+        if (
+          extra !== undefined ||
+          !problemIds.has(problemId) ||
+          !['python', 'javascript', 'cpp'].includes(language)
+        )
+          return [];
+        return [{ problemId, language, source }];
+      });
+      // One parameterized statement per batch keeps large imports independent
+      // of the network round trip between the app and managed PostgreSQL.
+      if (drafts.length)
+        await tx.$executeRaw`
+        INSERT INTO "CodeDraft" ("userId","problemId","language","source","updatedAt")
+        SELECT ${userId}, d."problemId", d.language, d.source, CURRENT_TIMESTAMP
+        FROM jsonb_to_recordset(${JSON.stringify(drafts)}::jsonb)
+          AS d("problemId" text, language text, source text)
+        ON CONFLICT ("userId","problemId","language") DO UPDATE
+          SET "source" = EXCLUDED."source", "updatedAt" = EXCLUDED."updatedAt"
+      `;
       await tx.note.deleteMany({
         where: { userId, id: { notIn: state.notes.map((note) => `${userId}:${note.id}`) } },
       });
@@ -251,6 +269,10 @@ export async function saveLearner(
     },
     { timeout: 15000 },
   );
+}
+
+export async function saveLearner(userId: string, input: unknown, expectedRevision?: number) {
+  await writeLearner(userId, input, expectedRevision);
   return getLearner(userId);
 }
 

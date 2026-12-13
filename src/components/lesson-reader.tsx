@@ -273,8 +273,7 @@ export function LessonReader({
   const completed = Boolean(record?.completed);
   const doneInTopic = topicLessons.filter((l) => state.lessons[l.id]?.completed).length;
   const lessonNotesCount = state.notes.filter((n) => n.contextId === lessonId).length;
-  const codeText =
-    lesson.example[codeLang] || lesson.example.cpp || lesson.example.python || '';
+  const codeText = lesson.example[codeLang] || lesson.example.cpp || lesson.example.python || '';
 
   return (
     <div className="simple-topic-page">
@@ -531,7 +530,8 @@ export function LessonReader({
             <div>
               <h2>Optional Mastery Challenge</h2>
               <p className="muted small">
-                Solve <strong>{ev.boss.title}</strong> independently without hints to test topic mastery.
+                Solve <strong>{ev.boss.title}</strong> independently without hints to test topic
+                mastery.
               </p>
             </div>
             <Link className="button button-outline button-sm" href={`/challenge/${ev.boss.id}`}>

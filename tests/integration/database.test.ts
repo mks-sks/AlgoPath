@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { rateLimit } from '@/lib/server/rate-limit';
+import { createHash, randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import { defaultState } from '@/lib/learning';
 import { getLearner, getLearnerEnvelope, saveLearner } from '@/lib/server/learner';
@@ -28,6 +30,23 @@ describe.skipIf(!enabled)('real PostgreSQL persistence', () => {
   afterAll(async () => {
     await db.user.deleteMany({ where: { id: { in: users } } });
     await db.$disconnect();
+  });
+  it('shares a fixed window across concurrent writes and resets it on expiry', async () => {
+    const key = 'integration:' + randomUUID();
+    const where = { key: createHash('sha256').update(key).digest('hex') };
+    try {
+      const writes = await Promise.allSettled(Array.from({ length: 12 }, () => rateLimit(key, 3)));
+      expect(writes.filter((r) => r.status === 'fulfilled')).toHaveLength(3);
+      for (const result of writes) {
+        if (result.status === 'rejected') expect(result.reason).toMatchObject({ status: 429 });
+      }
+      expect((await db.rateLimit.findUniqueOrThrow({ where })).hits).toBe(3);
+      await db.rateLimit.update({ where, data: { expiresAt: new Date(0) } });
+      await rateLimit(key, 3);
+      expect((await db.rateLimit.findUniqueOrThrow({ where })).hits).toBe(1);
+    } finally {
+      await db.rateLimit.deleteMany({ where });
+    }
   });
   it('persists lesson position, per-language drafts, notes and preferences across reads', async () => {
     const lesson = await db.lesson.findFirstOrThrow(),

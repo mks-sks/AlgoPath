@@ -1,4 +1,4 @@
-"""Loopback-only development judge implementing the two Judge0 calls AlgoPath uses."""
+"""WebAssembly judge implementing the two Judge0 calls AlgoPath uses."""
 import base64
 import binascii
 import hmac
@@ -39,9 +39,12 @@ class Judge(ThreadingHTTPServer):
             self.token = token_file.read_text().strip()
         else:
             raise RuntimeError("Missing judge token: set JUDGE_API_KEY or run npm run judge:setup")
+        if not self.token:
+            raise RuntimeError("Empty judge token")
         self.runtime = Runtime()
         self.worker = ThreadPoolExecutor(max_workers=workers)
         self.jobs = {}
+        self.jobs_lock = threading.Lock()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -94,13 +97,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, {"error": "Invalid job"})
         now = time.monotonic()
         jobs = self.server.jobs
-        for key, (created, future) in list(jobs.items()):
-            if future.done() and now - created > 300:
-                del jobs[key]
-        if len(jobs) >= 256 or sum(not f.done() for _, f in jobs.values()) >= 32:
-            return self.reply(503, {"error": "Judge is busy"})
-        token = secrets.token_urlsafe(24)
-        jobs[token] = now, self.server.worker.submit(self.server.runtime.run, lang, source, stdin, seconds, memory)
+        with self.server.jobs_lock:
+            for key, (created, future) in list(jobs.items()):
+                if future.done() and now - created > 300:
+                    del jobs[key]
+            if len(jobs) >= 256 or sum(not f.done() for _, f in jobs.values()) >= 32:
+                return self.reply(503, {"error": "Judge is busy"})
+            token = secrets.token_urlsafe(24)
+            jobs[token] = now, self.server.worker.submit(self.server.runtime.run, lang, source, stdin, seconds, memory)
         self.reply(201, {"token": token})
 
     def do_GET(self):
@@ -110,6 +114,7 @@ class Handler(BaseHTTPRequestHandler):
             payload = {"service": "algopath-wasi", "status": "ok"}
             if token and hmac.compare_digest(token.encode(), self.server.token.encode()):
                 payload["languages"] = list(LANGUAGES)
+                payload["cpp"] = LANGUAGES[54]
             return self.reply(200, payload)
         if not self.authorized():
             return

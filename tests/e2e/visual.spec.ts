@@ -30,3 +30,14 @@ test('desktop and mobile layouts remain within the viewport', async ({ page }) =
   await expect(page.getByRole('navigation', { name: 'Primary navigation' })).not.toBeVisible();
   await expect(page.getByRole('button', { name: 'Open navigation', exact: true })).toBeFocused();
 });
+
+test('workspace actions stay on screen even when the header clips overflow', async ({ page }) => {
+  await page.goto('/learn');
+  await expect(page.getByRole('link', { name: 'Programming Basics', exact: true })).toBeVisible();
+  for (const width of [320, 375, 425, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const control of await page.locator('.studio-bar :is(a,button):visible').all()) {
+      await expect(control).toBeInViewport({ ratio: 1 });
+    }
+  }
+});

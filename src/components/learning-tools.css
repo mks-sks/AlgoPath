@@ -711,6 +711,8 @@
 }
 .editor-toolbar {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -720,6 +722,8 @@
 }
 .editor-file {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
   gap: 9px;
   font-size: 0.83rem;
@@ -737,6 +741,8 @@
 }
 .editor-options {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
   gap: 8px;
 }
@@ -1255,8 +1261,17 @@
   .editor-toolbar {
     padding: 10px;
   }
-  .draft-saved {
-    display: none;
+  .editor-options {
+    width: 100%;
+  }
+  .editor-options select {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+  }
+  .editor-options .tool-icon-button {
+    width: 40px;
+    height: 40px;
   }
   .editor-actions {
     padding: 11px 10px;
@@ -1429,7 +1444,9 @@
   border-radius: 6px;
   background: var(--tool-bg);
   border: 1px solid var(--tool-border);
-  font: 0.8rem/1.5 ui-monospace, monospace;
+  font:
+    0.8rem/1.5 ui-monospace,
+    monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -1495,7 +1512,9 @@
   max-width: 38px;
   border-radius: 6px 6px 2px 2px;
   background: #b7cec0;
-  transition: height 180ms ease, background 180ms ease;
+  transition:
+    height 180ms ease,
+    background 180ms ease;
 }
 .trace-bar.active .trace-bar-track span {
   background: var(--tool-accent);
@@ -1563,7 +1582,9 @@
   border-radius: 6px;
   border: 1px solid var(--tool-border);
   background: var(--tool-bg);
-  font: 600 0.78rem ui-monospace, monospace;
+  font:
+    600 0.78rem ui-monospace,
+    monospace;
 }
 .trace-ll {
   display: flex;
@@ -1590,7 +1611,9 @@
 .trace-dp-table {
   width: 100%;
   border-collapse: collapse;
-  font: 600 0.8rem ui-monospace, monospace;
+  font:
+    600 0.8rem ui-monospace,
+    monospace;
 }
 .trace-dp-table td {
   border: 1px solid var(--tool-border);
@@ -1682,4 +1705,26 @@
   .code-workspace .editor-surface .cm-editor {
     min-height: 320px;
   }
+}
+
+.submission-list > div {
+  flex-wrap: wrap;
+}
+.submitted-code {
+  margin-block: 14px;
+  font-size: 0.85rem;
+}
+.submitted-code pre {
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--tool-border);
+  border-radius: 8px;
+  background: var(--tool-soft);
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre;
+  tab-size: 4;
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
 }

@@ -21,9 +21,9 @@ export function topicEvidence(topic: Topic, problems: Problem[], state: LearnerS
   const passed = tasks.filter((p) => solved.has(p.id)).length;
   const placed = Boolean(
     boss &&
-      state.submissions.some(
-        (s) => s.problemId === boss.id && s.verdict === 'Accepted' && s.independent,
-      ),
+    state.submissions.some(
+      (s) => s.problemId === boss.id && s.verdict === 'Accepted' && s.independent,
+    ),
   );
   const skipped = Boolean(state.practiceData?.skippedTopics?.[topic.id]);
   const total = topic.lessonIds.length + tasks.length;
@@ -144,9 +144,7 @@ export function rewards(
     ),
   ]).size;
 
-  const bossProblems = new Set(
-    problems.filter((p) => p.isBoss).map((p) => p.id),
-  );
+  const bossProblems = new Set(problems.filter((p) => p.isBoss).map((p) => p.id));
   const independentBosses = new Set(
     state.submissions
       .filter((s) => s.verdict === 'Accepted' && s.independent && bossProblems.has(s.problemId))
@@ -219,7 +217,16 @@ export const stageNames = [
 
 const stageOrder = [
   ['programming-basics', 'cpp-fundamentals', 'complexity'],
-  ['arrays', 'matrices', 'strings', 'two-sum', 'linked-lists', 'stacks', 'monotonic-stacks', 'queues'],
+  [
+    'arrays',
+    'matrices',
+    'strings',
+    'two-sum',
+    'linked-lists',
+    'stacks',
+    'monotonic-stacks',
+    'queues',
+  ],
   ['linear-search', 'sorting', 'binary-search', 'recursion', 'bit-manipulation'],
   ['two-pointers', 'sliding-window', 'prefix-sums', 'greedy', 'backtracking'],
   ['trees', 'heaps', 'tries', 'graph-traversal', 'shortest-paths', 'union-find'],

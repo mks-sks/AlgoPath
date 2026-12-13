@@ -1,7 +1,7 @@
 'use client';
 import { SolutionExplanation } from './solution-explanation';
 import Link from 'next/link';
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   Bookmark,
@@ -16,7 +16,7 @@ import {
 import { useLearner } from './learner-provider';
 import { useCurriculum } from './curriculum-provider';
 import { patternFor, rank } from '@/lib/practice-engine';
-import { filterProblems, hasAttempt } from '@/lib/progress';
+import { filterProblems, practiceStatus } from '@/lib/progress';
 import { CodeWorkspace } from './code-workspace';
 import { Mentor } from './mentor';
 export function PracticeLibrary() {
@@ -44,11 +44,14 @@ export function PracticeLibrary() {
     setSort('level');
     setPage(1);
   };
+  const progress = useMemo(() => practiceStatus(state), [state]);
+  const table = useRef<HTMLDivElement>(null);
   const result = filterProblems(
     problems,
     state,
     { query, topic, difficulty, status, readyOnly },
     topics,
+    progress,
   )
     .filter(
       (p) =>
@@ -63,6 +66,13 @@ export function PracticeLibrary() {
             ? rank[b.difficulty] - rank[a.difficulty]
             : 0) || a.title.localeCompare(b.title),
     );
+  const pages = Math.max(1, Math.ceil(result.length / pageSize));
+  const current = Math.min(page, pages);
+  function changePage(next: number) {
+    setPage(next);
+    table.current?.focus({ preventScroll: true });
+    table.current?.scrollIntoView({ block: 'start' });
+  }
   const select = (
     name: string,
     value: string,
@@ -161,9 +171,17 @@ export function PracticeLibrary() {
           />{' '}
           Prerequisites completed
         </label>
-        <span>{result.length} problems</span>
+        <span role="status">
+          {result.length} {result.length === 1 ? 'problem' : 'problems'}
+        </span>
       </div>
-      <div className="library-table">
+      <div
+        className="library-table"
+        ref={table}
+        tabIndex={-1}
+        role="region"
+        aria-label={`Problem results, page ${current} of ${pages}`}
+      >
         <div className="library-row table-head">
           <span>Status</span>
           <span>Problem</span>
@@ -171,10 +189,9 @@ export function PracticeLibrary() {
           <span>Difficulty</span>
           <span>Save</span>
         </div>
-        {result.slice((page - 1) * pageSize, page * pageSize).map((p) => {
-          const attempts = state.submissions.filter((s) => s.problemId === p.id),
-            solved = attempts.some((s) => s.verdict === 'Accepted'),
-            attempted = hasAttempt(p, state),
+        {result.slice((current - 1) * pageSize, current * pageSize).map((p) => {
+          const solved = progress.solved.has(p.id),
+            attempted = progress.attempted(p),
             bookmarked = !!state.practiceData?.bookmarks[p.id];
           return (
             <div className="library-row problem-row" key={p.id}>
@@ -220,18 +237,18 @@ export function PracticeLibrary() {
         <div className="library-pagination">
           <button
             className="button button-outline button-sm"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={current <= 1}
+            onClick={() => changePage(current - 1)}
           >
             Previous
           </button>
           <span className="muted small">
-            Page {page} of {Math.ceil(result.length / pageSize)} ({result.length} problems)
+            Page {current} of {pages}
           </span>
           <button
             className="button button-outline button-sm"
-            disabled={page * pageSize >= result.length}
-            onClick={() => setPage((p) => p + 1)}
+            disabled={current >= pages}
+            onClick={() => changePage(current + 1)}
           >
             Next
           </button>

@@ -58,6 +58,7 @@ const preferenceSchema = z.object({
   onboardingComplete: z.boolean().catch(false),
 });
 export const practiceDataSchema = z.object({
+  draftLanguages: z.record(z.string().max(180), z.enum(['python', 'javascript', 'cpp'])).optional(),
   missedChecks: z.record(z.string().max(150), z.boolean()).optional(),
   blindDrafts: z.record(z.string().max(180), z.string().max(50000)).optional(),
   checks: z.record(z.string().max(150), z.boolean()).optional(),
@@ -247,6 +248,10 @@ export function mergeLearnerStates(
   for (const [id, time] of Object.entries(local.practiceData?.recent ?? {})) {
     if (!recent[id] || recent[id] < time) recent[id] = time;
   }
+  const draftLanguages = { ...remote.practiceData?.draftLanguages };
+  for (const [key, language] of Object.entries(local.practiceData?.draftLanguages ?? {})) {
+    if (language !== base.practiceData?.draftLanguages?.[key]) draftLanguages[key] = language;
+  }
   const blindDrafts = { ...remote.practiceData?.blindDrafts };
   for (const [key, source] of Object.entries(local.practiceData?.blindDrafts ?? {})) {
     if (source !== base.practiceData?.blindDrafts?.[key]) blindDrafts[key] = source;
@@ -261,6 +266,7 @@ export function mergeLearnerStates(
   }
   state.practiceData = {
     ...(Object.keys(missedChecks).length ? { missedChecks } : {}),
+    ...(Object.keys(draftLanguages).length ? { draftLanguages } : {}),
     ...(Object.keys(blindDrafts).length ? { blindDrafts } : {}),
     ...(Object.keys(skippedTopics).length ? { skippedTopics } : {}),
     bookmarks,

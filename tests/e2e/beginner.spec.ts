@@ -294,8 +294,15 @@ test('authored mentor fallback and an explicitly simulated judge outage never fa
   page,
 }) => {
   await openGuest(page, '/practice/greeting');
-  await page.locator('.problem-left-extras button, .problem-left-extras summary').filter({ hasText: 'Your learning companion' }).first().click();
-  await page.locator('.problem-left-extras').getByRole('button', { name: 'Get a small hint', exact: true }).click();
+  await page
+    .locator('.problem-left-extras button, .problem-left-extras summary')
+    .filter({ hasText: 'Your learning companion' })
+    .first()
+    .click();
+  await page
+    .locator('.problem-left-extras')
+    .getByRole('button', { name: 'Get a small hint', exact: true })
+    .click();
   await expect(page.getByText('Authored learning guidance', { exact: true })).toBeVisible();
   await expect(
     page.getByText('The answer combines fixed text with one input value.', { exact: true }),
@@ -339,7 +346,12 @@ test('a real-world connection can be explored directly from a problem and comput
     )
     .toBe(true);
   await page.getByRole('link', { name: 'Real-world demo' }).click();
-  await expect(page.getByRole('spinbutton', { name: /Your budget/ }).or(page.getByLabel('Capacity')).or(page.getByRole('heading').first())).toBeVisible();
+  await expect(
+    page
+      .getByRole('spinbutton', { name: /Your budget/ })
+      .or(page.getByLabel('Capacity'))
+      .or(page.getByRole('heading').first()),
+  ).toBeVisible();
   expect((await guestState(page))?.submissions).toHaveLength(0);
 });
 

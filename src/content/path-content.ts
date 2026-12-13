@@ -22,11 +22,7 @@ const example = (python: string, javascript: string, cpp: string, input: string)
     '\n}\nconsole.log(solve(' +
     input +
     '));',
-  cpp:
-    '// Example input: ' +
-    input +
-    '\n' +
-    cpp,
+  cpp: '// Example input: ' + input + '\n' + cpp,
 });
 const extraLessons = new Set(['first-capacity', 'zone-peak']);
 const lessonId = (u: (typeof pathUnits)[number]) =>

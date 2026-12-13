@@ -1,0 +1,8 @@
+{
+  "name": "algopath-wasi-compiler",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@yowasp/clang": "22.0.0-git20695-13"
+  }
+}

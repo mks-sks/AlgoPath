@@ -55,8 +55,7 @@ export const pathUnits: PathUnit[] = [
     python: 'n, rounds = data["n"], 0\nwhile n > 0:\n    rounds += 1\n    n //= 2\nreturn rounds',
     javascript:
       'let n = data.n, rounds = 0;\nwhile (n > 0) { rounds++; n = Math.floor(n / 2); }\nreturn rounds;',
-    cpp:
-      'int rounds = 0;\nwhile (n > 0) { rounds++; n /= 2; }\nreturn rounds;',
+    cpp: 'int rounds = 0;\nwhile (n > 0) { rounds++; n /= 2; }\nreturn rounds;',
     examples: [
       {
         input: '{"n":8}',
@@ -101,8 +100,7 @@ export const pathUnits: PathUnit[] = [
       'a, t = data["values"], data["target"]\nl, r = 0, len(a)-1\nwhile l < r:\n    total = a[l]+a[r]\n    if total == t: return True\n    if total < t: l += 1\n    else: r -= 1\nreturn False',
     javascript:
       'const a = data.values;\nlet l = 0, r = a.length-1;\nwhile (l < r) {\n  const sum = a[l]+a[r];\n  if (sum === data.target) return true;\n  if (sum < data.target) l++; else r--;\n}\nreturn false;',
-    cpp:
-      'int l = 0, r = (int)values.size() - 1;\nwhile (l < r) {\n    int sum = values[l] + values[r];\n    if (sum == target) return true;\n    if (sum < target) l++; else r--;\n}\nreturn false;',
+    cpp: 'int l = 0, r = (int)values.size() - 1;\nwhile (l < r) {\n    int sum = values[l] + values[r];\n    if (sum == target) return true;\n    if (sum < target) l++; else r--;\n}\nreturn false;',
     examples: [
       {
         input: '{"values":[2,5,7],"target":9}',
@@ -148,8 +146,7 @@ export const pathUnits: PathUnit[] = [
       'p = [0]\nfor x in data["values"]: p.append(p[-1]+x)\nreturn p[data["right"]+1]-p[data["left"]]',
     javascript:
       'const p = [0];\nfor (const x of data.values) p.push(p[p.length-1]+x);\nreturn p[data.right+1]-p[data.left];',
-    cpp:
-      'vector<int> p = {0};\nfor (int x : values) p.push_back(p.back() + x);\nreturn p[right + 1] - p[left];',
+    cpp: 'vector<int> p = {0};\nfor (int x : values) p.push_back(p.back() + x);\nreturn p[right + 1] - p[left];',
     examples: [
       {
         input: '{"values":[2,5,-1],"left":1,"right":2}',
@@ -199,8 +196,7 @@ export const pathUnits: PathUnit[] = [
       'links = data["next"][:]\nprev, cur = -1, data["head"]\nwhile cur != -1:\n    following = links[cur]\n    links[cur] = prev\n    prev, cur = cur, following\nreturn links',
     javascript:
       'const links = [...data.next];\nlet prev = -1, cur = data.head;\nwhile (cur !== -1) {\n  const following = links[cur];\n  links[cur] = prev; prev = cur; cur = following;\n}\nreturn links;',
-    cpp:
-      'int prev = -1, cur = head;\nwhile (cur != -1) {\n    int following = next[cur];\n    next[cur] = prev;\n    prev = cur; cur = following;\n}\nreturn next;',
+    cpp: 'int prev = -1, cur = head;\nwhile (cur != -1) {\n    int following = next[cur];\n    next[cur] = prev;\n    prev = cur; cur = following;\n}\nreturn next;',
     examples: [
       {
         input: '{"next":[1,2,-1],"head":0}',
@@ -246,8 +242,7 @@ export const pathUnits: PathUnit[] = [
       'line, result, head = [], [], 0\nfor event in data["events"]:\n    if event is not None: line.append(event)\n    elif head < len(line):\n        result.append(line[head])\n        head += 1\nreturn result',
     javascript:
       'const line = [], result = [];\nlet head = 0;\nfor (const e of data.events) {\n  if (e !== null) line.push(e);\n  else if (head < line.length) result.push(line[head++]);\n}\nreturn result;',
-    cpp:
-      'queue<string> q;\nvector<string> result;\nfor (const auto& ev : events) {\n    if (!ev.empty()) q.push(ev);\n    else if (!q.empty()) { result.push_back(q.front()); q.pop(); }\n}\nreturn result;',
+    cpp: 'queue<string> q;\nvector<string> result;\nfor (const auto& ev : events) {\n    if (!ev.empty()) q.push(ev);\n    else if (!q.empty()) { result.push_back(q.front()); q.pop(); }\n}\nreturn result;',
     examples: [
       {
         input: '{"events":["A","B",null]}',
@@ -297,8 +292,7 @@ export const pathUnits: PathUnit[] = [
       'a = data["values"]\ndef valid(i, lo, hi):\n    if i >= len(a): return True\n    return lo < a[i] < hi and valid(2*i+1,lo,a[i]) and valid(2*i+2,a[i],hi)\nreturn valid(0,float("-inf"),float("inf"))',
     javascript:
       'const a = data.values;\nfunction valid(i, lo, hi) {\n  if (i >= a.length) return true;\n  return lo < a[i] && a[i] < hi && valid(2*i+1,lo,a[i]) && valid(2*i+2,a[i],hi);\n}\nreturn valid(0,-Infinity,Infinity);',
-    cpp:
-      'function<bool(int, long long, long long)> valid = [&](int i, long long lo, long long hi) {\n    if (i >= (int)values.size()) return true;\n    return lo < values[i] && values[i] < hi && valid(2*i+1, lo, values[i]) && valid(2*i+2, values[i], hi);\n};\nreturn valid(0, LLONG_MIN, LLONG_MAX);',
+    cpp: 'function<bool(int, long long, long long)> valid = [&](int i, long long lo, long long hi) {\n    if (i >= (int)values.size()) return true;\n    return lo < values[i] && values[i] < hi && valid(2*i+1, lo, values[i]) && valid(2*i+2, values[i], hi);\n};\nreturn valid(0, LLONG_MIN, LLONG_MAX);',
     examples: [
       {
         input: '{"values":[5,2,9]}',
@@ -343,8 +337,7 @@ export const pathUnits: PathUnit[] = [
       'import heapq\nheap = list(data["values"])\nheapq.heapify(heap)\nreturn [heapq.heappop(heap) for _ in range(data["k"])]',
     javascript:
       'const heap = data.values.slice();\nfunction down(i) {\n  while (2*i+1 < heap.length) {\n    let c=2*i+1;\n    if (c+1<heap.length && heap[c+1]<heap[c]) c++;\n    if (heap[i]<=heap[c]) break;\n    [heap[i],heap[c]]=[heap[c],heap[i]]; i=c;\n  }\n}\nfor(let i=Math.floor(heap.length/2)-1;i>=0;i--) down(i);\nconst result=[];\nwhile(result.length<data.k) {\n  result.push(heap[0]); const last=heap.pop();\n  if(heap.length) {heap[0]=last;down(0);}\n}\nreturn result;',
-    cpp:
-      'priority_queue<int, vector<int>, greater<int>> pq(values.begin(), values.end());\nvector<int> result;\nfor (int i = 0; i < k; i++) { result.push_back(pq.top()); pq.pop(); }\nreturn result;',
+    cpp: 'priority_queue<int, vector<int>, greater<int>> pq(values.begin(), values.end());\nvector<int> result;\nfor (int i = 0; i < k; i++) { result.push_back(pq.top()); pq.pop(); }\nreturn result;',
     examples: [
       {
         input: '{"values":[7,2,5,1],"k":2}',
@@ -390,8 +383,7 @@ export const pathUnits: PathUnit[] = [
       'a = data["values"]\ndef search(i, total):\n    if i == len(a): return int(total == data["target"])\n    return search(i+1,total) + search(i+1,total+a[i])\nreturn search(0,0)',
     javascript:
       'const a = data.values;\nfunction search(i,total) {\n  if(i===a.length) return Number(total===data.target);\n  return search(i+1,total)+search(i+1,total+a[i]);\n}\nreturn search(0,0);',
-    cpp:
-      'function<int(int, int)> search = [&](int i, int total) {\n    if (i == (int)values.size()) return total == target ? 1 : 0;\n    return search(i + 1, total) + search(i + 1, total + values[i]);\n};\nreturn search(0, 0);',
+    cpp: 'function<int(int, int)> search = [&](int i, int total) {\n    if (i == (int)values.size()) return total == target ? 1 : 0;\n    return search(i + 1, total) + search(i + 1, total + values[i]);\n};\nreturn search(0, 0);',
     examples: [
       {
         input: '{"values":[1,2,3],"target":3}',
@@ -437,8 +429,7 @@ export const pathUnits: PathUnit[] = [
       'end, count = -1, 0\nfor start, finish in sorted(data["slots"], key=lambda s:s[1]):\n    if start >= end:\n        count += 1\n        end = finish\nreturn count',
     javascript:
       'let end=-1, count=0;\nfor(const [start,finish] of data.slots.slice().sort((a,b)=>a[1]-b[1])) {\n  if(start>=end){count++; end=finish;}\n}\nreturn count;',
-    cpp:
-      'sort(slots.begin(), slots.end(), [](const auto& a, const auto& b) { return a[1] < b[1]; });\nint end = -1, count = 0;\nfor (const auto& s : slots) {\n    if (s[0] >= end) { count++; end = s[1]; }\n}\nreturn count;',
+    cpp: 'sort(slots.begin(), slots.end(), [](const auto& a, const auto& b) { return a[1] < b[1]; });\nint end = -1, count = 0;\nfor (const auto& s : slots) {\n    if (s[0] >= end) { count++; end = s[1]; }\n}\nreturn count;',
     examples: [
       {
         input: '{"slots":[[0,9],[1,3],[3,6]]}',
@@ -484,8 +475,7 @@ export const pathUnits: PathUnit[] = [
       'root = {"#": 0}\nfor word in data["words"]:\n    node = root\n    node["#"] += 1\n    for c in word:\n        node = node.setdefault(c, {"#":0})\n        node["#"] += 1\nout = []\nfor prefix in data["prefixes"]:\n    node = root\n    for c in prefix: node = node.get(c,{})\n    out.append(node.get("#",0))\nreturn out',
     javascript:
       'const root={count:0,children:new Map()};\nfor(const word of data.words){let node=root;node.count++;\n  for(const c of word){if(!node.children.has(c)) node.children.set(c,{count:0,children:new Map()});\n    node=node.children.get(c);node.count++;}\n}\nreturn data.prefixes.map(p=>{let node=root;\n  for(const c of p){node=node.children.get(c);if(!node)return 0;}\n  return node.count;\n});',
-    cpp:
-      'struct Node { int count = 0; unordered_map<char, Node*> next; };\nNode* root = new Node();\nfor (const string& w : words) {\n    Node* cur = root; cur->count++;\n    for (char c : w) { if (!cur->next[c]) cur->next[c] = new Node(); cur = cur->next[c]; cur->count++; }\n}\nvector<int> out;\nfor (const string& p : prefixes) {\n    Node* cur = root;\n    for (char c : p) { if (!cur->next.count(c)) { cur = nullptr; break; } cur = cur->next[c]; }\n    out.push_back(cur ? cur->count : 0);\n}',
+    cpp: 'struct Node { int count = 0; unordered_map<char, Node*> next; };\nNode* root = new Node();\nfor (const string& w : words) {\n    Node* cur = root; cur->count++;\n    for (char c : w) { if (!cur->next[c]) cur->next[c] = new Node(); cur = cur->next[c]; cur->count++; }\n}\nvector<int> out;\nfor (const string& p : prefixes) {\n    Node* cur = root;\n    for (char c : p) { if (!cur->next.count(c)) { cur = nullptr; break; } cur = cur->next[c]; }\n    out.push_back(cur ? cur->count : 0);\n}',
     examples: [
       {
         input: '{"words":["cat","cap","dog"],"prefixes":["ca","d"]}',
@@ -535,8 +525,7 @@ export const pathUnits: PathUnit[] = [
       'n = data["n"]\ngraph = [[] for _ in range(n)]\nfor u,v,w in data["edges"]: graph[u].append((v,w))\nd = [float("inf")]*n\nd[0] = 0\nseen = set()\nfor _ in range(n):\n    u = min((i for i in range(n) if i not in seen),key=lambda i:d[i])\n    if d[u] == float("inf"): break\n    seen.add(u)\n    for v,w in graph[u]: d[v] = min(d[v], d[u]+w)\nreturn -1 if d[-1] == float("inf") else d[-1]',
     javascript:
       'const n=data.n, graph=Array.from({length:n},()=>[]), d=Array(n).fill(Infinity), seen=new Set();\nfor(const [u,v,w] of data.edges) graph[u].push([v,w]);\nd[0]=0;\nfor(let k=0;k<n;k++){let u=-1;\n  for(let i=0;i<n;i++) if(!seen.has(i)&&(u<0||d[i]<d[u]))u=i;\n  if(!Number.isFinite(d[u]))break;\n  seen.add(u); for(const [v,w] of graph[u])d[v]=Math.min(d[v],d[u]+w);\n}\nreturn Number.isFinite(d[n-1])?d[n-1]:-1;',
-    cpp:
-      'vector<vector<pair<int,int>>> adj(n);\nfor (auto& e : edges) adj[e[0]].push_back({e[1], e[2]});\nvector<long long> d(n, LLONG_MAX);\nd[0] = 0;\npriority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> pq;\npq.push({0, 0});\nwhile (!pq.empty()) {\n    auto [dist, u] = pq.top(); pq.pop();\n    if (dist > d[u]) continue;\n    for (auto [v, w] : adj[u]) {\n        if (d[u] + w < d[v]) { d[v] = d[u] + w; pq.push({d[v], v}); }\n    }\n}\nreturn d[n - 1] == LLONG_MAX ? -1 : (int)d[n - 1];',
+    cpp: 'vector<vector<pair<int,int>>> adj(n);\nfor (auto& e : edges) adj[e[0]].push_back({e[1], e[2]});\nvector<long long> d(n, LLONG_MAX);\nd[0] = 0;\npriority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> pq;\npq.push({0, 0});\nwhile (!pq.empty()) {\n    auto [dist, u] = pq.top(); pq.pop();\n    if (dist > d[u]) continue;\n    for (auto [v, w] : adj[u]) {\n        if (d[u] + w < d[v]) { d[v] = d[u] + w; pq.push({d[v], v}); }\n    }\n}\nreturn d[n - 1] == LLONG_MAX ? -1 : (int)d[n - 1];',
     examples: [
       {
         input: '{"n":3,"edges":[[0,2,9],[0,1,2],[1,2,3]]}',
@@ -582,8 +571,7 @@ export const pathUnits: PathUnit[] = [
       'n = data["n"]\np, size, groups, out = list(range(n)), [1]*n, n, []\ndef find(i):\n    while p[i] != i: i = p[i]\n    return i\nfor a,b in data["links"]:\n    a,b = find(a),find(b)\n    if a != b:\n        if size[a] < size[b]: a,b = b,a\n        p[b] = a\n        size[a] += size[b]\n        groups -= 1\n    out.append(groups)\nreturn out',
     javascript:
       'const p=Array.from({length:data.n},(_,i)=>i), size=p.map(()=>1), out=[];\nlet groups=p.length;\nfunction find(i){while(p[i]!==i)i=p[i];return i;}\nfor(let [a,b] of data.links){a=find(a);b=find(b);\n  if(a!==b){if(size[a]<size[b])[a,b]=[b,a];p[b]=a;size[a]+=size[b];groups--;}\n  out.push(groups);\n}\nreturn out;',
-    cpp:
-      'vector<int> p(n), sz(n, 1), out;\niota(p.begin(), p.end(), 0);\nint groups = n;\nauto find = [&](int i) { while (p[i] != i) i = p[i]; return i; };\nfor (auto& lk : links) {\n    int a = find(lk[0]), b = find(lk[1]);\n    if (a != b) { if (sz[a] < sz[b]) swap(a, b); p[b] = a; sz[a] += sz[b]; groups--; }\n    out.push_back(groups);\n}\nreturn out;',
+    cpp: 'vector<int> p(n), sz(n, 1), out;\niota(p.begin(), p.end(), 0);\nint groups = n;\nauto find = [&](int i) { while (p[i] != i) i = p[i]; return i; };\nfor (auto& lk : links) {\n    int a = find(lk[0]), b = find(lk[1]);\n    if (a != b) { if (sz[a] < sz[b]) swap(a, b); p[b] = a; sz[a] += sz[b]; groups--; }\n    out.push_back(groups);\n}\nreturn out;',
     examples: [
       {
         input: '{"n":4,"links":[[0,1],[2,3],[1,3]]}',
@@ -629,8 +617,7 @@ export const pathUnits: PathUnit[] = [
       'tree = [0]*(data["n"]+1)\nout = []\nfor op in data["ops"]:\n    i = op[1]+1\n    if op[0] == "add":\n        while i < len(tree):\n            tree[i] += op[2]\n            i += i & -i\n    else:\n        total = 0\n        while i:\n            total += tree[i]\n            i -= i & -i\n        out.append(total)\nreturn out',
     javascript:
       'const tree=Array(data.n+1).fill(0),out=[];\nfor(const [op,index,delta] of data.ops){let i=index+1;\n if(op==="add"){while(i<tree.length){tree[i]+=delta;i+=i&-i;}}\n else{let sum=0;while(i){sum+=tree[i];i-=i&-i;}out.push(sum);}\n}\nreturn out;',
-    cpp:
-      'vector<int> tree(n + 1, 0), out;\nfor (auto& op : ops) {\n    int i = stoi(op[1]) + 1;\n    if (op[0] == "add") {\n        int delta = stoi(op[2]);\n        for (; i <= n; i += i & -i) tree[i] += delta;\n    } else {\n        int sum = 0;\n        for (; i > 0; i -= i & -i) sum += tree[i];\n        out.push_back(sum);\n    }\n}',
+    cpp: 'vector<int> tree(n + 1, 0), out;\nfor (auto& op : ops) {\n    int i = stoi(op[1]) + 1;\n    if (op[0] == "add") {\n        int delta = stoi(op[2]);\n        for (; i <= n; i += i & -i) tree[i] += delta;\n    } else {\n        int sum = 0;\n        for (; i > 0; i -= i & -i) sum += tree[i];\n        out.push_back(sum);\n    }\n}',
     examples: [
       {
         input: '{"n":3,"ops":[["add",1,5],["sum",0],["sum",2]]}',
@@ -675,8 +662,7 @@ export const pathUnits: PathUnit[] = [
       's,p = data["text"],data["pattern"]\ntable = [0]*len(p)\nj = 0\nfor i in range(1,len(p)):\n    while j and p[i] != p[j]: j = table[j-1]\n    if p[i] == p[j]: j += 1\n    table[i] = j\nj = found = 0\nfor c in s:\n    while j and c != p[j]: j = table[j-1]\n    if c == p[j]: j += 1\n    if j == len(p):\n        found += 1\n        j = table[j-1]\nreturn found',
     javascript:
       'const p=data.pattern,t=Array(p.length).fill(0);\nlet j=0, found=0;\nfor(let i=1;i<p.length;i++){while(j&&p[i]!==p[j])j=t[j-1];if(p[i]===p[j])j++;t[i]=j;}\nj=0;\nfor(const c of data.text){while(j&&c!==p[j])j=t[j-1];if(c===p[j])j++;if(j===p.length){found++;j=t[j-1];}}\nreturn found;',
-    cpp:
-      'vector<int> lps(pattern.size(), 0);\nfor (int i = 1, j = 0; i < (int)pattern.size(); i++) {\n    while (j > 0 && pattern[i] != pattern[j]) j = lps[j - 1];\n    if (pattern[i] == pattern[j]) j++;\n    lps[i] = j;\n}\nint j = 0, found = 0;\nfor (char c : text) {\n    while (j > 0 && c != pattern[j]) j = lps[j - 1];\n    if (c == pattern[j]) j++;\n    if (j == (int)pattern.size()) { found++; j = lps[j - 1]; }\n}\nreturn found;',
+    cpp: 'vector<int> lps(pattern.size(), 0);\nfor (int i = 1, j = 0; i < (int)pattern.size(); i++) {\n    while (j > 0 && pattern[i] != pattern[j]) j = lps[j - 1];\n    if (pattern[i] == pattern[j]) j++;\n    lps[i] = j;\n}\nint j = 0, found = 0;\nfor (char c : text) {\n    while (j > 0 && c != pattern[j]) j = lps[j - 1];\n    if (c == pattern[j]) j++;\n    if (j == (int)pattern.size()) { found++; j = lps[j - 1]; }\n}\nreturn found;',
     examples: [
       {
         input: '{"text":"aaa","pattern":"aa"}',
@@ -727,8 +713,7 @@ export const pathUnits: PathUnit[] = [
       'lo, hi = 0, len(data["values"])\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if data["values"][mid] < data["target"]:\n        lo = mid + 1\n    else:\n        hi = mid\nreturn lo',
     javascript:
       'let lo = 0, hi = data.values.length;\nwhile (lo < hi) {\n  const mid = Math.floor((lo + hi) / 2);\n  if (data.values[mid] < data.target) lo = mid + 1;\n  else hi = mid;\n}\nreturn lo;',
-    cpp:
-      'int lo = 0, hi = (int)values.size();\nwhile (lo < hi) {\n    int mid = lo + (hi - lo) / 2;\n    if (values[mid] < target) lo = mid + 1;\n    else hi = mid;\n}\nreturn lo;',
+    cpp: 'int lo = 0, hi = (int)values.size();\nwhile (lo < hi) {\n    int mid = lo + (hi - lo) / 2;\n    if (values[mid] < target) lo = mid + 1;\n    else hi = mid;\n}\nreturn lo;',
     examples: [
       {
         input: '{"values":[2,4,4,9],"target":4}',
@@ -778,8 +763,7 @@ export const pathUnits: PathUnit[] = [
       'values = data["values"]\nsize = 1\nwhile size < len(values): size *= 2\ntree = [float("-inf")] * (2 * size)\ntree[size:size + len(values)] = values\nfor i in range(size - 1, 0, -1): tree[i] = max(tree[2*i], tree[2*i+1])\nout = []\nfor op, a, b in data["ops"]:\n    if op == "set":\n        i = size + a\n        tree[i] = b\n        while i > 1:\n            i //= 2\n            tree[i] = max(tree[2*i], tree[2*i+1])\n    else:\n        l, r, peak = size+a, size+b+1, float("-inf")\n        while l < r:\n            if l % 2: peak, l = max(peak, tree[l]), l+1\n            if r % 2: r -= 1; peak = max(peak, tree[r])\n            l //= 2\n            r //= 2\n        out.append(peak)\nreturn out',
     javascript:
       'let size = 1;\nwhile (size < data.values.length) size *= 2;\nconst tree = Array(2*size).fill(-Infinity), out = [];\ndata.values.forEach((v,i) => tree[size+i] = v);\nfor(let i=size-1;i>0;i--) tree[i]=Math.max(tree[2*i],tree[2*i+1]);\nfor(const [op,a,b] of data.ops){\n  if(op==="set"){\n    let i=size+a; tree[i]=b;\n    while(i>1){i=Math.floor(i/2); tree[i]=Math.max(tree[2*i],tree[2*i+1]);}\n  }else{\n    let l=size+a,r=size+b+1,peak=-Infinity;\n    while(l<r){\n      if(l%2) peak=Math.max(peak,tree[l++]);\n      if(r%2) peak=Math.max(peak,tree[--r]);\n      l=Math.floor(l/2); r=Math.floor(r/2);\n    }\n    out.push(peak);\n  }\n}\nreturn out;',
-    cpp:
-      'int size = 1;\nwhile (size < (int)values.size()) size *= 2;\nvector<long long> tree(2 * size, LLONG_MIN);\nfor (int i = 0; i < (int)values.size(); i++) tree[size + i] = values[i];\nfor (int i = size - 1; i > 0; i--) tree[i] = max(tree[2*i], tree[2*i+1]);',
+    cpp: 'int size = 1;\nwhile (size < (int)values.size()) size *= 2;\nvector<long long> tree(2 * size, LLONG_MIN);\nfor (int i = 0; i < (int)values.size(); i++) tree[size + i] = values[i];\nfor (int i = size - 1; i > 0; i--) tree[i] = max(tree[2*i], tree[2*i+1]);',
     examples: [
       {
         input: '{"values":[4,8,2],"ops":[["max",0,2],["set",1,-1],["max",1,2]]}',

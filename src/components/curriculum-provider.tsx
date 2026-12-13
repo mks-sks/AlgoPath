@@ -13,13 +13,22 @@ export function CurriculumProvider({ children }: { children: ReactNode }) {
   const [source, setSource] = useState<'bundled' | 'database'>('bundled');
   useEffect(() => {
     let active = true;
-    fetch('/api/curriculum')
+    const controller = new AbortController();
+    fetch('/api/curriculum', { signal: controller.signal })
       .then((r) => {
         if (!r.ok) throw new Error('Curriculum unavailable');
         return r.json();
       })
       .then((data) => {
-        if (active && Array.isArray(data.lessons) && Array.isArray(data.topics)) {
+        if (
+          active &&
+          [data.modules, data.topics, data.lessons, data.problems, data.applications].every(
+            Array.isArray,
+          ) &&
+          data.glossary &&
+          typeof data.glossary === 'object' &&
+          !Array.isArray(data.glossary)
+        ) {
           setContent(data);
           setSource('database');
         }
@@ -32,6 +41,7 @@ export function CurriculumProvider({ children }: { children: ReactNode }) {
       });
     return () => {
       active = false;
+      controller.abort();
     };
   }, []);
   return <Context.Provider value={{ ...content, loading, source }}>{children}</Context.Provider>;

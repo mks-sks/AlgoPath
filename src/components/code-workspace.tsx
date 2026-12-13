@@ -26,7 +26,7 @@ import { cppSupport } from '@/lib/cpp-editor';
 import type { Language, Problem } from '@/lib/types';
 import './learning-tools.css';
 
-const CodeMirror = dynamic(() => import('@uiw/react-codemirror'), {
+const DraftEditor = dynamic(() => import('./draft-editor'), {
   ssr: false,
   loading: () => <div className="editor-loading">Loading the code editor…</div>,
 });
@@ -46,6 +46,8 @@ interface TestResult {
 export interface JudgeResponse {
   independent?: boolean;
   submissionId: string;
+  source?: string;
+  language?: Language;
   status: 'queued' | 'running' | 'completed';
   verdict: string | null;
   passed: number;
@@ -79,6 +81,7 @@ export function CodeWorkspace({
   const {
     state,
     saveDraft,
+    rememberLanguage,
     recordSubmission,
     theme,
     syncStatus,
@@ -86,7 +89,31 @@ export function CodeWorkspace({
     focus,
     setFocus,
   } = useLearner();
-  const [language, setLanguage] = useState<Language>(state.preferences.language);
+  const draftScope = boss ? 'boss' : blind ? 'shuffle' : undefined;
+  const languageKey = (draftScope ?? 'practice') + ':' + problem.id;
+  const [selection, setSelection] = useState<{ key: string; language: Language }>();
+  const sessionKey = assessment?.id ?? languageKey;
+  const drafts =
+    assessment?.drafts ?? (draftScope ? state.practiceData?.blindDrafts : state.drafts);
+  const prefix = !assessment && draftScope ? draftScope + ':' : '';
+  const draftFor = (lang: Language) => drafts?.[prefix + problem.id + ':' + lang];
+  // Older drafts predate the per-problem language preference.
+  const previous = state.submissions.find((s) => s.problemId === problem.id)?.language;
+  const fallback = [state.preferences.language, 'cpp', 'python', 'javascript'] as const;
+  const language =
+    (selection?.key === sessionKey ? selection.language : undefined) ??
+    (!assessment ? state.practiceData?.draftLanguages?.[languageKey] : undefined) ??
+    (previous && draftFor(previous) !== undefined ? previous : undefined) ??
+    fallback.find(
+      (lang) =>
+        draftFor(lang) !== undefined &&
+        draftFor(lang) !== (blind ? blindStarter(problem, lang) : problem.starter[lang]),
+    ) ??
+    state.preferences.language;
+  function selectLanguage(next: Language) {
+    setSelection({ key: sessionKey, language: next });
+    if (!assessment) rememberLanguage(languageKey, next);
+  }
   const [customInput, setCustomInput] = useState(problem.examples[0]?.input ?? '');
   const [activeCase, setActiveCase] = useState<'custom' | number>(0);
   const [busy, setBusy] = useState(false);
@@ -98,23 +125,15 @@ export function CodeWorkspace({
   const controller = useRef<AbortController | null>(null);
 
   const starterCode = blind ? blindStarter(problem, language) : problem.starter[language];
-  const draftScope = boss ? 'boss' : blind ? 'shuffle' : undefined;
   const key = problem.id + ':' + language;
-  const save = (value: string) =>
-    assessment
-      ? assessment.save(language, value)
-      : saveDraft(problem.id, language, value, draftScope);
-  const source =
-    (assessment
-      ? assessment.drafts[key]
-      : draftScope
-        ? state.practiceData?.blindDrafts?.[draftScope + ':' + key]
-        : state.drafts[key]) ?? starterCode;
+  const save = (value: string) => {
+    if (selection?.key !== sessionKey) selectLanguage(language);
+    if (assessment) assessment.save(language, value);
+    else saveDraft(problem.id, language, value, draftScope);
+  };
+  const source = draftFor(language) ?? starterCode;
 
   useEffect(() => () => controller.current?.abort(), []);
-  useEffect(() => {
-    setLanguage(state.preferences.language);
-  }, [state.preferences.language]);
   useEffect(() => {
     controller.current?.abort();
     setResult(null);
@@ -238,17 +257,28 @@ export function CodeWorkspace({
     setError('');
     setTab('tests');
     setMode(savedMode);
+    setResult(null);
+    controller.current?.abort();
+    const request = new AbortController();
+    controller.current = request;
     try {
       const response = await fetch(
-        `/api/judge?id=${encodeURIComponent(id)}${blind ? '&arena=1' : ''}`,
+        `/api/judge?id=${encodeURIComponent(id)}&code=1${blind ? '&arena=1' : ''}`,
         {
-          signal: AbortSignal.timeout(20000),
+          signal: AbortSignal.any([request.signal, AbortSignal.timeout(20000)]),
+          cache: 'no-store',
         },
       );
       const data: JudgeResponse = await response.json();
+      if (request.signal.aborted) return;
       if (!response.ok) throw new Error(data.error?.message || 'Could not load this submission.');
       setResult(data);
-      if (savedMode === 'submit' && data.status === 'completed' && data.verdict)
+      if (
+        savedMode === 'submit' &&
+        state.submissions.find((s) => s.id === id)?.verdict === 'Pending' &&
+        data.status === 'completed' &&
+        data.verdict
+      )
         recordSubmission({
           id: data.submissionId,
           problemId: problem.id,
@@ -261,7 +291,8 @@ export function CodeWorkspace({
             state.submissions.find((item) => item.id === id)?.createdAt ?? new Date().toISOString(),
         });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load this submission.');
+      if (!request.signal.aborted)
+        setError(e instanceof Error ? e.message : 'Could not load this submission.');
     } finally {
       setBusy(false);
     }
@@ -279,7 +310,15 @@ export function CodeWorkspace({
         : 'JSON';
 
   const firstCompileOrRuntimeError = result?.results?.find(
-    (r) => !r.hidden && r.error && ['Compilation Error', 'Runtime Error', 'Memory Limit Exceeded', 'Time Limit Exceeded'].includes(r.status),
+    (r) =>
+      !r.hidden &&
+      r.error &&
+      [
+        'Compilation Error',
+        'Runtime Error',
+        'Memory Limit Exceeded',
+        'Time Limit Exceeded',
+      ].includes(r.status),
   );
 
   const selectedTestResult =
@@ -287,14 +326,16 @@ export function CodeWorkspace({
       ? result?.results?.find((r) => !r.hidden && r.position === activeCase)
       : result?.results?.[0];
 
-  const maxRuntime = result?.results?.reduce<number | null>(
-    (best, r) => (typeof r.runtime === 'number' ? Math.max(best ?? 0, r.runtime) : best),
-    null,
-  ) ?? null;
-  const maxMemory = result?.results?.reduce<number | null>(
-    (best, r) => (typeof r.memory === 'number' ? Math.max(best ?? 0, r.memory) : best),
-    null,
-  ) ?? null;
+  const maxRuntime =
+    result?.results?.reduce<number | null>(
+      (best, r) => (typeof r.runtime === 'number' ? Math.max(best ?? 0, r.runtime) : best),
+      null,
+    ) ?? null;
+  const maxMemory =
+    result?.results?.reduce<number | null>(
+      (best, r) => (typeof r.memory === 'number' ? Math.max(best ?? 0, r.memory) : best),
+      null,
+    ) ?? null;
 
   return (
     <section
@@ -323,7 +364,7 @@ export function CodeWorkspace({
             id={`language-${problem.id}`}
             value={language}
             disabled={!ready || busy}
-            onChange={(e) => setLanguage(e.target.value as Language)}
+            onChange={(e) => selectLanguage(e.target.value as Language)}
           >
             <option value="cpp">C++17</option>
             <option value="python">Python</option>
@@ -334,7 +375,14 @@ export function CodeWorkspace({
             aria-label="Reset to starter code"
             title="Reset to starter code"
             disabled={!ready || busy}
-            onClick={() => save(starterCode)}
+            onClick={() => {
+              if (
+                source !== starterCode &&
+                window.confirm('Replace your current draft with the starter code?')
+              ) {
+                save(starterCode);
+              }
+            }}
           >
             <RotateCcw size={16} />
           </button>
@@ -350,24 +398,18 @@ export function CodeWorkspace({
       </div>
 
       <div className="editor-surface">
-        <CodeMirror
-          value={source}
-          editable={ready}
-          readOnly={!ready}
-          minHeight="400px"
-          height={focus ? '58vh' : '440px'}
-          theme={theme === 'dark' ? oneDark : 'light'}
-          extensions={extensions}
-          onChange={save}
-          basicSetup={{
-            lineNumbers: true,
-            foldGutter: true,
-            highlightActiveLine: true,
-            autocompletion: true,
-            closeBrackets: true,
-            tabSize: 4,
-          }}
-        />
+        {ready ? (
+          <DraftEditor
+            key={`${assessment?.id ?? draftScope ?? 'practice'}:${key}`}
+            source={source}
+            height={focus ? '58vh' : '440px'}
+            theme={theme === 'dark' ? oneDark : 'light'}
+            extensions={extensions}
+            onSave={save}
+          />
+        ) : (
+          <div className="editor-loading">Loading your saved drafts…</div>
+        )}
       </div>
 
       <div className="editor-actions sticky-actions">
@@ -523,20 +565,24 @@ export function CodeWorkspace({
                 Loading your saved drafts…
               </p>
             )}
-            {ready && !result && !error && typeof activeCase === 'number' && problem.examples[activeCase] && (
-              <div className="case-preview">
-                <dl>
-                  <dt>Sample Input (Case {activeCase + 1})</dt>
-                  <dd>
-                    <pre>{problem.examples[activeCase].input}</pre>
-                  </dd>
-                  <dt>Expected Output</dt>
-                  <dd>
-                    <pre>{problem.examples[activeCase].output}</pre>
-                  </dd>
-                </dl>
-              </div>
-            )}
+            {ready &&
+              !result &&
+              !error &&
+              typeof activeCase === 'number' &&
+              problem.examples[activeCase] && (
+                <div className="case-preview">
+                  <dl>
+                    <dt>Sample Input (Case {activeCase + 1})</dt>
+                    <dd>
+                      <pre>{problem.examples[activeCase].input}</pre>
+                    </dd>
+                    <dt>Expected Output</dt>
+                    <dd>
+                      <pre>{problem.examples[activeCase].output}</pre>
+                    </dd>
+                  </dl>
+                </div>
+              )}
             {ready && !result && !error && useCustom && (
               <div className="result-empty">
                 <Terminal size={22} />
@@ -576,13 +622,49 @@ export function CodeWorkspace({
                       {maxRuntime !== null && (
                         <span className="badge">{Math.round(maxRuntime * 1000)} ms</span>
                       )}
-                      {maxMemory !== null && (
-                        <span className="badge">{maxMemory} KB</span>
-                      )}
+                      {maxMemory !== null && <span className="badge">{maxMemory} KB</span>}
                     </div>
                   )}
                 </div>
 
+                {result.source !== undefined && result.language && (
+                  <section className="submitted-code" aria-label="Submitted code">
+                    <strong>
+                      {mode === 'submit' ? 'Submitted code' : 'Run code'} ·{' '}
+                      {result.language === 'cpp'
+                        ? 'C++17'
+                        : result.language === 'python'
+                          ? 'Python'
+                          : 'JavaScript'}
+                    </strong>
+                    <pre tabIndex={0}>
+                      <code>{result.source}</code>
+                    </pre>
+                    {!assessment && (
+                      <button
+                        className="button button-outline button-sm"
+                        disabled={!ready || busy}
+                        onClick={() => {
+                          const { language: lang, source: code } = result;
+                          if (!lang || code === undefined) return;
+                          const draft = draftFor(lang);
+                          if (
+                            draft !== undefined &&
+                            draft !== code &&
+                            !window.confirm(
+                              'Replace your current ' + lang + ' draft with this code?',
+                            )
+                          )
+                            return;
+                          selectLanguage(lang);
+                          saveDraft(problem.id, lang, code, draftScope);
+                        }}
+                      >
+                        Load into editor
+                      </button>
+                    )}
+                  </section>
+                )}
                 {firstCompileOrRuntimeError && (
                   <pre className="tool-error" style={{ marginBottom: 12 }}>
                     {firstCompileOrRuntimeError.error}
@@ -719,7 +801,7 @@ export function CodeWorkspace({
                     disabled={busy}
                     onClick={() => inspectSubmission(s.id, s.language)}
                   >
-                    View
+                    View code
                   </button>
                 </div>
               ))}

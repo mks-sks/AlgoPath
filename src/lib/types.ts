@@ -210,6 +210,7 @@ export interface SubmissionRecord {
 }
 
 export interface PracticeData {
+  draftLanguages?: Record<string, Language>;
   missedChecks?: Record<string, boolean>;
   blindDrafts?: Record<string, string>;
   checks?: Record<string, boolean>;

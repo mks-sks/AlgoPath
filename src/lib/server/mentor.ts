@@ -1,3 +1,4 @@
+import { mentorConfigured } from './services';
 import { lessons, problems, applications } from '@/content/curriculum';
 export interface MentorInput {
   mode: string;
@@ -53,7 +54,7 @@ export async function requestMentor(
     message: authoredGuidance(input),
     available: false,
   };
-  if (!allowAi || !process.env.AI_API_KEY || !process.env.AI_MODEL) return fallback;
+  if (!allowAi || !mentorConfigured()) return fallback;
   const lesson = lessons.find((item) => item.id === (input.lessonId ?? input.contextId));
   const problem = problems.find((item) => item.id === (input.problemId ?? input.contextId));
   const context = {
@@ -77,7 +78,7 @@ export async function requestMentor(
   };
   try {
     const response = await fetch(
-      `${(process.env.AI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/$/, '')}/chat/completions`,
+      `${(process.env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '')}/chat/completions`,
       {
         method: 'POST',
         headers: {

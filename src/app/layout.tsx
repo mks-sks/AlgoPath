@@ -1,3 +1,4 @@
+import Script from 'next/script';
 import type { Metadata } from 'next';
 import { Providers } from '@/components/learner-provider';
 import './globals.css';
@@ -10,6 +11,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
+        <Script
+          id="algopath-theme"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(localStorage.getItem('algopath:theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}",
+          }}
+        />
         <Providers>{children}</Providers>
       </body>
     </html>

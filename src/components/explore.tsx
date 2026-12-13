@@ -15,7 +15,9 @@ export function VisualLibrary() {
   const [category, setCategory] = useState<string>('all');
 
   const q = query.trim().toLowerCase();
-  const entries = (Object.entries(VISUALIZER_META) as [VisualizerKind, (typeof VISUALIZER_META)[VisualizerKind]][]).filter(
+  const entries = (
+    Object.entries(VISUALIZER_META) as [VisualizerKind, (typeof VISUALIZER_META)[VisualizerKind]][]
+  ).filter(
     ([, meta]) =>
       (category === 'all' || meta.category === category) &&
       (!q ||
@@ -24,12 +26,16 @@ export function VisualLibrary() {
         meta.category.toLowerCase().includes(q)),
   );
 
+  const active = entries.find(([key]) => key === kind)?.[0] ?? entries[0]?.[0];
   return (
     <>
       <div className="studio-heading">
         <div>
           <h1>Visualizer</h1>
-          <p>Explore {Object.keys(VISUALIZER_META).length} interactive algorithm visualizers synced with C++17, Python, and JavaScript.</p>
+          <p>
+            Explore {Object.keys(VISUALIZER_META).length} interactive algorithm visualizers synced
+            with C++17, Python, and JavaScript.
+          </p>
         </div>
       </div>
 
@@ -47,12 +53,8 @@ export function VisualLibrary() {
         </label>
         <label>
           <span className="sr-only">Filter by category</span>
-          <select
-            className="field"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            <option value="all">All 11 categories</option>
+          <select className="field" value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="all">All {VISUALIZER_CATEGORIES.length} categories</option>
             {VISUALIZER_CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -63,7 +65,11 @@ export function VisualLibrary() {
       </div>
 
       <div className="visual-layout">
-        <div className="visual-picker visual-picker-categorized" role="group" aria-label="Choose algorithm">
+        <div
+          className="visual-picker visual-picker-categorized"
+          role="group"
+          aria-label="Choose algorithm"
+        >
           {VISUALIZER_CATEGORIES.map((cat) => {
             const catItems = entries.filter(([, meta]) => meta.category === cat);
             if (!catItems.length) return null;
@@ -71,11 +77,7 @@ export function VisualLibrary() {
               <div key={cat} className="visual-cat-group">
                 <strong className="visual-cat-label">{cat}</strong>
                 {catItems.map(([key, meta]) => (
-                  <button
-                    key={key}
-                    aria-pressed={key === kind}
-                    onClick={() => setKind(key)}
-                  >
+                  <button key={key} aria-pressed={key === active} onClick={() => setKind(key)}>
                     <b>{meta.title}</b>
                     <small>{meta.subtitle}</small>
                   </button>
@@ -84,13 +86,27 @@ export function VisualLibrary() {
             );
           })}
           {!entries.length && (
-            <p className="muted small">No algorithms match &ldquo;{query}&rdquo;.</p>
+            <div>
+              <p role="status" className="muted small">
+                No algorithms match these filters.
+              </p>
+              <button
+                onClick={() => {
+                  setQuery('');
+                  setCategory('all');
+                }}
+              >
+                Clear filters
+              </button>
+            </div>
           )}
         </div>
 
-        <div className="visual-board card">
-          <Visualizer key={kind} kind={kind} defaultLanguage={state.preferences.language} />
-        </div>
+        {active && (
+          <div className="visual-board card">
+            <Visualizer key={active} kind={active} defaultLanguage={state.preferences.language} />
+          </div>
+        )}
       </div>
     </>
   );

@@ -58,7 +58,8 @@ export const cppLessons: Lesson[] = [
       'cout << ... << "\\n" streams formatted output without flushing on every line.',
     ],
     question: {
-      prompt: 'Why do competitive programmers prefer "\\n" over std::endl inside large output loops?',
+      prompt:
+        'Why do competitive programmers prefer "\\n" over std::endl inside large output loops?',
       options: [
         'std::endl triggers a compilation warning in C++17.',
         'std::endl flushes the output buffer on every iteration, making I/O much slower.',
@@ -164,7 +165,8 @@ export const cppLessons: Lesson[] = [
       '&a[1] takes the address of element 1; *ptr dereferences it after checking ptr != nullptr.',
     ],
     question: {
-      prompt: 'Why should a recursive DFS helper take const vector<vector<int>>& graph instead of vector<vector<int>> graph?',
+      prompt:
+        'Why should a recursive DFS helper take const vector<vector<int>>& graph instead of vector<vector<int>> graph?',
       options: [
         'Passing by value copies the entire adjacency list on every recursive call.',
         'C++ forbids passing vectors by value to recursive functions.',
@@ -284,7 +286,8 @@ export const cppLessons: Lesson[] = [
     id: 'cpp-stl-algorithms',
     topicId: 'cpp-fundamentals',
     title: 'STL containers, iterators, sort, and bounds',
-    subtitle: 'Harness unordered_map, set, priority_queue, comparators, lower_bound, and upper_bound.',
+    subtitle:
+      'Harness unordered_map, set, priority_queue, comparators, lower_bound, and upper_bound.',
     minutes: 16,
     objective:
       'Select optimal STL containers, iterate safely with iterators, sort with custom lambda comparators, and query sorted ranges with lower_bound/upper_bound.',
@@ -309,7 +312,8 @@ export const cppLessons: Lesson[] = [
       'accumulate(begin, end, 0) computes the sum (use 0LL if sum can exceed int).',
     ],
     question: {
-      prompt: 'In sorted = {10, 20, 20, 35}, what is upper_bound(begin, end, 20) - lower_bound(begin, end, 20)?',
+      prompt:
+        'In sorted = {10, 20, 20, 35}, what is upper_bound(begin, end, 20) - lower_bound(begin, end, 20)?',
       options: ['0', '1', '2'],
       answer: 2,
       explanation:

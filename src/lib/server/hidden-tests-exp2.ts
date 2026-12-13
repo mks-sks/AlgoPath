@@ -109,14 +109,20 @@ export const hiddenTestsExp2: Record<string, TestCase[]> = {
     { input: '{"points":[[0,5],[5,0]],"k":1}', output: '[[0,5]]' },
   ],
   'graph-all-paths-dag': [
-    { input: '{"graph":[[4,3,1],[3,2,4],[3],[4],[]]}', output: '[[0,1,2,3,4],[0,1,3,4],[0,1,4],[0,3,4],[0,4]]' },
+    {
+      input: '{"graph":[[4,3,1],[3,2,4],[3],[4],[]]}',
+      output: '[[0,1,2,3,4],[0,1,3,4],[0,1,4],[0,3,4],[0,4]]',
+    },
     { input: '{"graph":[[1,2],[2],[]]}', output: '[[0,1,2],[0,2]]' },
     { input: '{"graph":[[],[]]}', output: '[]' },
   ],
   'sp-min-effort-grid': [
     { input: '{"heights":[[42]]}', output: '0' },
     { input: '{"heights":[[1,10,6,7,9,10,4,9]]}', output: '9' },
-    { input: '{"heights":[[1,2,1,1,1],[1,2,1,2,1],[1,2,1,2,1],[1,2,1,2,1],[1,1,1,2,1]]}', output: '0' },
+    {
+      input: '{"heights":[[1,2,1,1,1],[1,2,1,2,1],[1,2,1,2,1],[1,2,1,2,1],[1,1,1,2,1]]}',
+      output: '0',
+    },
   ],
   'dp-partition-equal-subset': [
     { input: '{"nums":[]}', output: 'true' },

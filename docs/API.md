@@ -53,7 +53,7 @@ An accepted formal submission earns one solved question. Sample executions and r
 }
 ```
 
-See `src/lib/types.ts` for complete shapes. Draft keys are `<problemId>:python` or `<problemId>:javascript`.
+See `src/lib/types.ts` for complete shapes. Draft keys use a problem ID followed by `:python`, `:javascript` or `:cpp`.
 
 `PUT /api/learner` takes the complete `LearnerState` JSON body and requires `If-Match: <revision>` from the last successful read/write. Quoted integer values are accepted. The revision is atomically compared and incremented in the same transaction as normalized state writes. Missing revisions return 428. A stale revision returns HTTP 409:
 
@@ -67,6 +67,8 @@ See `src/lib/types.ts` for complete shapes. Draft keys are `<problemId>:python` 
   "revision": 2
 }
 ```
+
+The learner route accepts up to 3 MiB per write. Clients can set `draftMode` to `merge` to send only changed entries in `drafts` and `practiceData.blindDrafts`. Omitted draft keys are preserved. Other fields still follow the snapshot rules. The browser splits large draft imports into batches and retains pending edits until the last acknowledgement.
 
 Merge pending local changes with that current state, then retry using the returned revision. Successful writes return `{state,revision}`. Snapshot reads use a repeatable-read transaction. Notes omitted from a successful full snapshot are deleted for that account; unrelated accounts are never affected. Client-supplied submission records are ignored. Formal outcomes always come from stored judge jobs. Hint evidence is append-only/monotonic; clients cannot remove previously recorded hints by sending a smaller number.
 

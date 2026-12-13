@@ -3223,3 +3223,24 @@ select.field {
   justify-content: flex-end;
   margin: 1rem 0;
 }
+
+@media (max-width: 425px) {
+  .onboarding-top {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .auth-page {
+    grid-template-rows: auto 1fr;
+  }
+  .auth-story {
+    min-height: 0;
+    padding: 20px 25px;
+  }
+  .auth-story > div {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

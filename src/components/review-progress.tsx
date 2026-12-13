@@ -620,7 +620,11 @@ export function ProgressPage() {
             <strong>
               Level {game.level} · {game.xp} XP
             </strong>
-            <p>{game.streak > 0 ? `${game.streak}-day verified streak` : 'Earned from verified checks & solves'}</p>
+            <p>
+              {game.streak > 0
+                ? `${game.streak}-day verified streak`
+                : 'Earned from verified checks & solves'}
+            </p>
           </div>
         </div>
         <div className="stat-card">
@@ -707,8 +711,9 @@ export function ProgressPage() {
                         <h3>{topic.title}</h3>
                       </Link>
                       <p>
-                        {(topic.stage ? stageNames[Math.max(0, topic.stage - 1)] : 'Stage') ?? 'Stage'} ·{' '}
-                        {done} of {topic.lessonIds.length} lessons completed
+                        {(topic.stage ? stageNames[Math.max(0, topic.stage - 1)] : 'Stage') ??
+                          'Stage'}{' '}
+                        · {done} of {topic.lessonIds.length} lessons completed
                       </p>
                     </div>
                     <div>
